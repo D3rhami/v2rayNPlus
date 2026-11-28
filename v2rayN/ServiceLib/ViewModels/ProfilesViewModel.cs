@@ -428,7 +428,6 @@ public partial class ProfilesViewModel : MyReactiveObject
     public async Task UpdateStatistics(ServerSpeedItem update)
     {
         if (!_config.GuiItem.EnableStatistics
-            || (update.ProxyUp + update.ProxyDown) <= 0
             || DateTime.Now.Second % 3 != 0)
         {
             return;
@@ -439,10 +438,13 @@ public partial class ProfilesViewModel : MyReactiveObject
             var item = ProfileItems.FirstOrDefault(it => it.IndexId == update.IndexId);
             if (item != null)
             {
-                item.TodayDown = Utils.HumanFy(update.TodayDown);
-                item.TodayUp = Utils.HumanFy(update.TodayUp);
-                item.TotalDown = Utils.HumanFy(update.TotalDown);
-                item.TotalUp = Utils.HumanFy(update.TotalUp);
+                item.TodayDown = $"{Utils.HumanFy(update.ProxyDown)}/s";
+                item.TodayUp = $"{Utils.HumanFy(update.ProxyUp)}/s";
+                if ((update.ProxyUp + update.ProxyDown) > 0)
+                {
+                    item.TotalDown = Utils.HumanFy(update.TotalDown);
+                    item.TotalUp = Utils.HumanFy(update.TotalUp);
+                }
             }
         }
         catch
@@ -591,8 +593,8 @@ public partial class ProfilesViewModel : MyReactiveObject
                         DelayVal = t33?.Delay != 0 ? $"{t33?.Delay}" : string.Empty,
                         SpeedVal = t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
                         IpInfo = t33?.IpInfo ?? string.Empty,
-                        TodayDown = t22 == null ? "" : Utils.HumanFy(t22.TodayDown),
-                        TodayUp = t22 == null ? "" : Utils.HumanFy(t22.TodayUp),
+                        TodayDown = string.Empty,
+                        TodayUp = string.Empty,
                         TotalDown = t22 == null ? "" : Utils.HumanFy(t22.TotalDown),
                         TotalUp = t22 == null ? "" : Utils.HumanFy(t22.TotalUp)
                     }).OrderBy(t => t.Sort).ToList();
