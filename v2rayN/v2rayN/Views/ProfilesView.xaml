@@ -30,10 +30,11 @@
                         x:Name="btnRemoveUnavailable"
                         Margin="0"
                         HorizontalAlignment="Stretch"
-                        Background="#1c2029"
-                        BorderBrush="#334155"
+                        Background="#23262b"
+                        BorderBrush="#3a3f45"
                         BorderThickness="1"
-                        Foreground="#93c5fd"
+                        Foreground="#b8bfc8"
+                        Padding="8,2"
                         Content="{x:Static resx:ResUI.SpRemoveUnavailable}"
                         FontSize="{DynamicResource StdFontSize}"
                         materialDesign:ButtonAssist.CornerRadius="8,8,0,0"
@@ -42,10 +43,11 @@
                         x:Name="btnRemoveDuplicates"
                         Margin="0"
                         HorizontalAlignment="Stretch"
-                        Background="#1c2029"
-                        BorderBrush="#334155"
+                        Background="#23262b"
+                        BorderBrush="#3a3f45"
                         BorderThickness="0,0,1,1"
-                        Foreground="#93c5fd"
+                        Foreground="#b8bfc8"
+                        Padding="8,2"
                         Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
                         FontSize="{DynamicResource StdFontSize}"
                         materialDesign:ButtonAssist.CornerRadius="0,0,8,8"
@@ -349,9 +351,10 @@
                                 <Setter Property="FontWeight" Value="Bold" />
                             </Trigger>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
-                                <Setter Property="Foreground" Value="Black" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+                                <Setter Property="Background" Value="#1f3a5f" />
+                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="FontWeight" Value="Bold" />
+                                <Setter Property="BorderBrush" Value="#1f3a5f" />
                             </DataTrigger>
                         </Style.Triggers>
                     </Style>
