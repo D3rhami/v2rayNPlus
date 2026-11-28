@@ -756,6 +756,15 @@
   <data name="SpKeepOnlyOkTip" xml:space="preserve">
     <value>Keeps only profiles with at least one OK among YouTube / Netflix / Gemini / ChatGPT.</value>
   </data>
+  <data name="SpKeepOkRemovedTip" xml:space="preserve">
+    <value>Bunny: removed {0} profiles without at least one OK</value>
+  </data>
+  <data name="SpNoProfilesWithoutOk" xml:space="preserve">
+    <value>Bunny: no profiles without at least one OK found</value>
+  </data>
+  <data name="SpKeepOkRemoveConfirm" xml:space="preserve">
+    <value>This will remove {0} profiles without at least one OK among YouTube / Netflix / Gemini / ChatGPT from the current group. Continue?</value>
+  </data>
   <data name="SpKeepOnlyOk" xml:space="preserve">
     <value>Keep only OK</value>
   </data>

@@ -6825,6 +6825,21 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpKeepOnlyOkTip", resourceCulture);
             }
         }
+        public static string SpKeepOkRemovedTip {
+            get {
+                return ResourceManager.GetString("SpKeepOkRemovedTip", resourceCulture);
+            }
+        }
+        public static string SpNoProfilesWithoutOk {
+            get {
+                return ResourceManager.GetString("SpNoProfilesWithoutOk", resourceCulture);
+            }
+        }
+        public static string SpKeepOkRemoveConfirm {
+            get {
+                return ResourceManager.GetString("SpKeepOkRemoveConfirm", resourceCulture);
+            }
+        }
         public static string SpKeepOnlyOk {
             get {
                 return ResourceManager.GetString("SpKeepOnlyOk", resourceCulture);

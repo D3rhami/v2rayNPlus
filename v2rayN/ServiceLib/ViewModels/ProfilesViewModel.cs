@@ -222,11 +222,35 @@ public partial class ProfilesViewModel : MyReactiveObject
         });
         KeepOnlyOkCmd = ReactiveCommand.CreateFromTask(async () =>
         {
-            var keep = ProfileItems
-                .Where(t => t.YouTubeStatus == 1 || t.NetflixStatus == 1 || t.GeminiStatus == 1 || t.ChatGptStatus == 1)
+            var removeIds = ProfileItems
+                .Where(t => !(t.YouTubeStatus == 1 || t.NetflixStatus == 1 || t.GeminiStatus == 1 || t.ChatGptStatus == 1))
+                .Select(t => t.IndexId)
                 .ToList();
-            ProfileItems.ReplaceRange(keep);
-            await Task.CompletedTask;
+            if (removeIds.Count == 0)
+            {
+                NoticeManager.Instance.SendMessageEx(ResUI.SpNoProfilesWithoutOk);
+                return;
+            }
+            if (await ShowYesNoInteraction.HandleSafe(string.Format(ResUI.SpKeepOkRemoveConfirm, removeIds.Count)) == false)
+            {
+                return;
+            }
+            var lstRemove = new List<ProfileItem>();
+            foreach (var id in removeIds)
+            {
+                var item = await AppManager.Instance.GetProfileItem(id);
+                if (item != null)
+                {
+                    lstRemove.Add(item);
+                }
+            }
+            if (lstRemove.Count == 0)
+            {
+                return;
+            }
+            await ConfigHandler.RemoveServers(_config, lstRemove);
+            await RefreshServers();
+            NoticeManager.Instance.SendMessageEx(string.Format(ResUI.SpKeepOkRemovedTip, lstRemove.Count));
         });
         ToggleHideUnavailableCmd = ReactiveCommand.CreateFromTask(async () =>
         {

@@ -753,6 +753,15 @@
   <data name="SpKeepOnlyOkTip" xml:space="preserve">
     <value>فقط پروفایل‌هایی نگه داشته می‌شوند که حداقل یک اوکی در یوتیوب / نتفلیکس / جمینای / ChatGPT دارند.</value>
   </data>
+  <data name="SpKeepOkRemovedTip" xml:space="preserve">
+    <value>بانی: {0} پروفایل بدون حداقل یک اوکی حذف شد</value>
+  </data>
+  <data name="SpNoProfilesWithoutOk" xml:space="preserve">
+    <value>بانی: هیچ پروفایلی بدون حداقل یک اوکی پیدا نشد</value>
+  </data>
+  <data name="SpKeepOkRemoveConfirm" xml:space="preserve">
+    <value>{0} پروفایل بدون حداقل یک اوکی (یوتیوب / نتفلیکس / جمینای / ChatGPT) از گروه فعلی حذف خواهند شد. ادامه می‌دهید؟</value>
+  </data>
   <data name="SpKeepOnlyOk" xml:space="preserve">
     <value>فقط اوکی‌ها</value>
   </data>
