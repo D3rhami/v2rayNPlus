@@ -419,10 +419,11 @@ public partial class ProfilesView
         {
             string[] canonicalOrder =
             [
-                "ConfigType", "Remarks", "Port", "SubRemarks", "DelayVal", "SpeedVal",
+                "ConfigType", "Remarks", "Port", "SubRemarks", "DelayVal",
+                "TodayUp", "TodayDown",
                 "YouTubeStatus", "NetflixStatus", "GeminiStatus", "ChatGptStatus",
                 "Address", "Network", "StreamSecurity", "IpInfo",
-                "TodayUp", "TodayDown", "TotalUp", "TotalDown"
+                "SpeedVal", "TotalUp", "TotalDown"
             ];
             var widthByName = _config.UiItem.MainColumnItem.ToDictionary(t => t.Name, t => t.Width);
             var displayIndex = 0;

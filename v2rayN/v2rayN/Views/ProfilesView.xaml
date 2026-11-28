@@ -390,16 +390,17 @@
                         </DataGridTextColumn.ElementStyle>
                     </base:MyDGTextColumn>
 <base:MyDGTextColumn
+                        x:Name="colTodayUp"
                         Width="100"
-                        Binding="{Binding SpeedVal}"
-                        ExName="SpeedVal"
-                        Header="{x:Static resx:ResUI.LvTestSpeed}">
-                        <DataGridTextColumn.ElementStyle>
-                            <Style TargetType="{x:Type TextBlock}">
-                                <Setter Property="HorizontalAlignment" Value="Right" />
-                            </Style>
-                        </DataGridTextColumn.ElementStyle>
-                    </base:MyDGTextColumn>
+                        Binding="{Binding TodayUp}"
+                        ExName="TodayUp"
+                        Header="{x:Static resx:ResUI.SpColTodayUp}" />
+<base:MyDGTextColumn
+                        x:Name="colTodayDown"
+                        Width="100"
+                        Binding="{Binding TodayDown}"
+                        ExName="TodayDown"
+                        Header="{x:Static resx:ResUI.SpColTodayDown}" />
 <base:MyDGTextColumn
                         x:Name="colYt"
                         Width="90"
@@ -474,17 +475,16 @@
                         ExName="IpInfo"
                         Header="{x:Static resx:ResUI.LvTestIpInfo}" />
 <base:MyDGTextColumn
-                        x:Name="colTodayUp"
                         Width="100"
-                        Binding="{Binding TodayUp}"
-                        ExName="TodayUp"
-                        Header="{x:Static resx:ResUI.SpColTodayUp}" />
-<base:MyDGTextColumn
-                        x:Name="colTodayDown"
-                        Width="100"
-                        Binding="{Binding TodayDown}"
-                        ExName="TodayDown"
-                        Header="{x:Static resx:ResUI.SpColTodayDown}" />
+                        Binding="{Binding SpeedVal}"
+                        ExName="SpeedVal"
+                        Header="{x:Static resx:ResUI.LvTestSpeed}">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="{x:Type TextBlock}">
+                                <Setter Property="HorizontalAlignment" Value="Right" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </base:MyDGTextColumn>
 <base:MyDGTextColumn
                         x:Name="colTotalUp"
                         Width="100"
