@@ -137,7 +137,11 @@
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
                     Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.SpBunnyTestTableTip}">
+                    ToolTipService.InitialShowDelay="0"
+                    ToolTipService.ShowDuration="20000">
+                    <Button.ToolTip>
+                        <TextBlock Text="{x:Static resx:ResUI.SpBunnyTestTableTip}" TextWrapping="Wrap" MaxWidth="380" />
+                    </Button.ToolTip>
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
                 </Button>
             </WrapPanel>

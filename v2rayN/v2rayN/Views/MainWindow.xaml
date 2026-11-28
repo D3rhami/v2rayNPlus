@@ -302,7 +302,11 @@
                                 x:Name="menuUnblockTest"
                                 Padding="{StaticResource MarginLeftRight8}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuBunnyTest}"
-                                ToolTip="{x:Static resx:ResUI.SpBunnyTestToolbarTip}">
+                                ToolTipService.InitialShowDelay="0"
+                                ToolTipService.ShowDuration="20000">
+                                <MenuItem.ToolTip>
+                                    <TextBlock Text="{x:Static resx:ResUI.SpBunnyTestToolbarTip}" TextWrapping="Wrap" MaxWidth="380" />
+                                </MenuItem.ToolTip>
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon

@@ -451,7 +451,7 @@ public partial class StatusBarViewModel : MyReactiveObject
             // When running as a non-administrator, reboot to administrator mode
             if (Utils.IsWindows())
             {
-                _config.TunModeItem.EnableTun = false;
+                await ConfigHandler.SaveConfig(_config);
                 await AppManager.Instance.RebootAsAdmin();
                 return;
             }
