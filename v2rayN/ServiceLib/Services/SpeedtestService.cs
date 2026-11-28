@@ -73,7 +73,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             finally
             {
-                await UpdateFunc("", ResUI.SpeedtestingCompleted);
+                await UpdateFunc("", $"{ResUI.SpeedtestingCompleted} - {GetActionDisplayName(actionType)}");
             }
 
             lock (_runLock)
@@ -83,6 +83,19 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             runCts.Dispose();
         }
+    }
+
+    private static string GetActionDisplayName(ESpeedActionType actionType)
+    {
+        return actionType switch
+        {
+            ESpeedActionType.Tcping => "TCPing",
+            ESpeedActionType.Realping => "Real ping",
+            ESpeedActionType.Speedtest => "Speed test",
+            ESpeedActionType.Mixedtest => "Mixed test",
+            ESpeedActionType.UnblockTest => "Bunny Test",
+            _ => actionType.ToString(),
+        };
     }
 
     private async Task RunAsync(ESpeedActionType actionType, List<ProfileItem> selecteds, CancellationToken ct = default)

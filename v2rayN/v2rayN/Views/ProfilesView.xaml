@@ -29,12 +29,13 @@
                     <Button
                         x:Name="btnRemoveUnavailable"
                         Margin="0"
+                        Height="22"
                         HorizontalAlignment="Stretch"
                         Background="#23262b"
                         BorderBrush="#3a3f45"
-                        BorderThickness="1"
+                        BorderThickness="1,1,1,0"
                         Foreground="#b8bfc8"
-                        Padding="8,2"
+                        Padding="6,1"
                         Content="{x:Static resx:ResUI.SpRemoveUnavailable}"
                         FontSize="{DynamicResource StdFontSize}"
                         materialDesign:ButtonAssist.CornerRadius="8,8,0,0"
@@ -42,16 +43,30 @@
                     <Button
                         x:Name="btnRemoveDuplicates"
                         Margin="0"
+                        Height="22"
+                        HorizontalAlignment="Stretch"
+                        Background="#23262b"
+                        BorderBrush="#3a3f45"
+                        BorderThickness="0,0,1,0"
+                        Foreground="#b8bfc8"
+                        Padding="6,1"
+                        Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
+                        FontSize="{DynamicResource StdFontSize}"
+                        ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}" />
+                    <Button
+                        x:Name="btnKeepOk"
+                        Margin="0"
+                        Height="22"
                         HorizontalAlignment="Stretch"
                         Background="#23262b"
                         BorderBrush="#3a3f45"
                         BorderThickness="0,0,1,1"
                         Foreground="#b8bfc8"
-                        Padding="8,2"
-                        Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
+                        Padding="6,1"
+                        Content="{x:Static resx:ResUI.SpKeepOnlyOk}"
                         FontSize="{DynamicResource StdFontSize}"
                         materialDesign:ButtonAssist.CornerRadius="0,0,8,8"
-                        ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}" />
+                        ToolTip="{x:Static resx:ResUI.SpKeepOnlyOkTip}" />
                 </StackPanel>
                 <CheckBox
                     x:Name="togHideUnavailable"

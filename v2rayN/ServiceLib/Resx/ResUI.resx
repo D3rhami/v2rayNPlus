@@ -753,6 +753,12 @@
   <data name="SpColTodayUp" xml:space="preserve">
     <value>Upload ↑</value>
   </data>
+  <data name="SpKeepOnlyOkTip" xml:space="preserve">
+    <value>Keeps only profiles with at least one OK among YouTube / Netflix / Gemini / ChatGPT.</value>
+  </data>
+  <data name="SpKeepOnlyOk" xml:space="preserve">
+    <value>Keep only OK</value>
+  </data>
   <data name="SpSysProxyAdvancedMode" xml:space="preserve">
     <value>Advanced system proxy mode</value>
   </data>

@@ -6820,6 +6820,16 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpColTodayUp", resourceCulture);
             }
         }
+        public static string SpKeepOnlyOkTip {
+            get {
+                return ResourceManager.GetString("SpKeepOnlyOkTip", resourceCulture);
+            }
+        }
+        public static string SpKeepOnlyOk {
+            get {
+                return ResourceManager.GetString("SpKeepOnlyOk", resourceCulture);
+            }
+        }
         public static string SpSysProxyAdvancedMode {
             get {
                 return ResourceManager.GetString("SpSysProxyAdvancedMode", resourceCulture);

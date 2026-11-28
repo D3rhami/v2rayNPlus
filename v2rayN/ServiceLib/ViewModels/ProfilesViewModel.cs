@@ -83,6 +83,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> UnblockTestServerCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> SortServerResultCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> RemoveInvalidServerResultCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> KeepOnlyOkCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> FastRealPingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> ToggleHideUnavailableCmd { get; }
 
@@ -219,6 +220,14 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             await RemoveInvalidServerResult();
         });
+        KeepOnlyOkCmd = ReactiveCommand.CreateFromTask(async () =>
+        {
+            var keep = ProfileItems
+                .Where(t => t.YouTubeStatus == 1 || t.NetflixStatus == 1 || t.GeminiStatus == 1 || t.ChatGptStatus == 1)
+                .ToList();
+            ProfileItems.ReplaceRange(keep);
+            await Task.CompletedTask;
+        });
         ToggleHideUnavailableCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             HideUnavailable = !HideUnavailable;
@@ -304,9 +313,32 @@ public partial class ProfilesViewModel : MyReactiveObject
     {
         if (result.IndexId.IsNullOrEmpty())
         {
-            if (result.Delay == ResUI.SpeedtestingCompleted)
+            if (result.Delay.StartsWith(ResUI.SpeedtestingCompleted))
             {
                 FlushHiddenBatch();
+                foreach (var it in ProfileItems)
+                {
+                    if (it.YouTubeStatus == 5)
+                    {
+                        it.YouTubeStatus = 0;
+                        it.YouTubeText = GetUnblockWord(0);
+                    }
+                    if (it.NetflixStatus == 5)
+                    {
+                        it.NetflixStatus = 0;
+                        it.NetflixText = GetUnblockWord(0);
+                    }
+                    if (it.GeminiStatus == 5)
+                    {
+                        it.GeminiStatus = 0;
+                        it.GeminiText = GetUnblockWord(0);
+                    }
+                    if (it.ChatGptStatus == 5)
+                    {
+                        it.ChatGptStatus = 0;
+                        it.ChatGptText = GetUnblockWord(0);
+                    }
+                }
             }
             NoticeManager.Instance.SendMessageEx(result.Delay);
             NoticeManager.Instance.Enqueue(result.Delay);

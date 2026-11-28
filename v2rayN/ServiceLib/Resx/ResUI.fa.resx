@@ -750,6 +750,12 @@
   <data name="SpColTodayUp" xml:space="preserve">
     <value>آپلود ↑</value>
   </data>
+  <data name="SpKeepOnlyOkTip" xml:space="preserve">
+    <value>فقط پروفایل‌هایی نگه داشته می‌شوند که حداقل یک اوکی در یوتیوب / نتفلیکس / جمینای / ChatGPT دارند.</value>
+  </data>
+  <data name="SpKeepOnlyOk" xml:space="preserve">
+    <value>فقط اوکی‌ها</value>
+  </data>
   <data name="SpSysProxyAdvancedMode" xml:space="preserve">
     <value>حالت پیشرفته پروکسی سیستم</value>
   </data>
