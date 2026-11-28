@@ -235,13 +235,14 @@ public partial class ProfilesView
         lstProfiles.SelectAll();
     }
 
-    private void menuClearSelection_Click(object sender, RoutedEventArgs e)
+    private async void menuClearSelection_Click(object sender, RoutedEventArgs e)
     {
         lstProfiles.SelectedItems.Clear();
         ViewModel?.ClearSelection();
+        await ViewModel?.ReleaseActiveServer();
     }
 
-    private void LstProfiles_PreviewKeyDown(object sender, KeyEventArgs e)
+    private async void LstProfiles_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         var ctrlDown = Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl);
         var altDown = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
@@ -294,6 +295,7 @@ public partial class ProfilesView
                 case Key.S:
                     lstProfiles.SelectedItems.Clear();
                     ViewModel?.ClearSelection();
+                    await ViewModel?.ReleaseActiveServer();
                     e.Handled = true;
                     break;
 

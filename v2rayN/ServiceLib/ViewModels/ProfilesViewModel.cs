@@ -774,6 +774,15 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
     }
 
+    public async Task ReleaseActiveServer()
+    {
+        _config.IndexId = string.Empty;
+        await ConfigHandler.SaveConfig(_config);
+        await SysProxyHandler.UpdateSysProxy(_config, true);
+        await CoreManager.Instance.CoreStop();
+        await RefreshServers();
+    }
+
     public async Task ShareServerAsync()
     {
         var item = await AppManager.Instance.GetProfileItem(SelectedProfile?.IndexId);

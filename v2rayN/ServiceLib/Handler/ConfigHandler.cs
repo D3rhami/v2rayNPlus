@@ -466,6 +466,11 @@ public static class ConfigHandler
     /// <returns>Result of SetDefaultServerIndex operation</returns>
     public static async Task<int> SetDefaultServer(Config config, List<ProfileItemModel> lstProfile)
     {
+        if (config.IndexId.IsNullOrEmpty())
+        {
+            return 0;
+        }
+
         if (lstProfile.Exists(t => t.IndexId == config.IndexId))
         {
             return 0;
@@ -493,6 +498,10 @@ public static class ConfigHandler
     /// <returns>The default profile item or null if none exists</returns>
     public static async Task<ProfileItem?> GetDefaultServer(Config config)
     {
+        if (config.IndexId.IsNullOrEmpty())
+        {
+            return null;
+        }
         var item = await AppManager.Instance.GetProfileItem(config.IndexId);
         if (item is null)
         {
