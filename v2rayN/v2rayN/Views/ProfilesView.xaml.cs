@@ -417,56 +417,68 @@ public partial class ProfilesView
     {
         try
         {
-            var lvColumnItem = _config.UiItem.MainColumnItem.OrderBy(t => t.Index).ToList();
+            string[] canonicalOrder =
+            [
+                "ConfigType", "Remarks", "Port", "SubRemarks", "DelayVal", "SpeedVal",
+                "YouTubeStatus", "NetflixStatus", "GeminiStatus", "ChatGptStatus",
+                "Address", "Network", "StreamSecurity", "IpInfo",
+                "TodayUp", "TodayDown", "TotalUp", "TotalDown"
+            ];
+            var widthByName = _config.UiItem.MainColumnItem.ToDictionary(t => t.Name, t => t.Width);
             var displayIndex = 0;
-            foreach (var item in lvColumnItem)
+            foreach (var name in canonicalOrder)
             {
                 foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
                 {
-                    if (item2.ExName == item.Name)
+                    if (item2.ExName != name)
                     {
-                        if (item.Width < 0)
-                        {
-                            item2.Visibility = Visibility.Hidden;
-                        }
-                        else
-                        {
-                            item2.Width = item.Width;
-                            item2.DisplayIndex = displayIndex++;
-                        }
-                        if (item.Name.StartsWith("to", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = _config.GuiItem.EnableStatistics ? Visibility.Visible : Visibility.Hidden;
-                            if (item2.Visibility == Visibility.Visible && item.Width < 0)
-                            {
-                                item2.Width = 110;
-                                item2.DisplayIndex = displayIndex++;
-                            }
-                        }
-                        if (item.Name.Equals("IpInfo", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = _config.SpeedTestItem.IPAPIUrl.IsNotEmpty() && !_config.UiItem.HideColumnIpInfo ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("YouTubeStatus", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = !_config.UiItem.HideColumnYouTube ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("NetflixStatus", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = !_config.UiItem.HideColumnNetflix ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("GeminiStatus", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = !_config.UiItem.HideColumnGemini ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("ChatGptStatus", StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            item2.Visibility = !_config.UiItem.HideColumnChatGpt ? Visibility.Visible : Visibility.Hidden;
-                        }
-                        if (item.Name.Equals("SubRemarks", StringComparison.CurrentCultureIgnoreCase))
-                        {
+                        continue;
+                    }
+
+                    switch (name)
+                    {
+                        case "SubRemarks":
                             item2.Visibility = !_config.UiItem.HideColumnSubGroup ? Visibility.Visible : Visibility.Hidden;
-                        }
+                            break;
+                        case "IpInfo":
+                            item2.Visibility = _config.SpeedTestItem.IPAPIUrl.IsNotEmpty() && !_config.UiItem.HideColumnIpInfo ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        case "YouTubeStatus":
+                            item2.Visibility = !_config.UiItem.HideColumnYouTube ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        case "NetflixStatus":
+                            item2.Visibility = !_config.UiItem.HideColumnNetflix ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        case "GeminiStatus":
+                            item2.Visibility = !_config.UiItem.HideColumnGemini ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        case "ChatGptStatus":
+                            item2.Visibility = !_config.UiItem.HideColumnChatGpt ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        case "TodayUp":
+                        case "TodayDown":
+                        case "TotalUp":
+                        case "TotalDown":
+                            item2.Visibility = _config.GuiItem.EnableStatistics ? Visibility.Visible : Visibility.Hidden;
+                            break;
+                        default:
+                            item2.Visibility = Visibility.Visible;
+                            break;
+                    }
+
+                    if (item2.Visibility != Visibility.Visible)
+                    {
+                        continue;
+                    }
+
+                    item2.DisplayIndex = displayIndex++;
+                    if (widthByName.TryGetValue(name, out var width) && width > 0)
+                    {
+                        item2.Width = width;
+                    }
+                    else if (name is "TodayUp" or "TodayDown" or "TotalUp" or "TotalDown")
+                    {
+                        item2.Width = 110;
                     }
                 }
             }

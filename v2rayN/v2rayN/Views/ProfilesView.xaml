@@ -478,13 +478,13 @@
                         Width="100"
                         Binding="{Binding TodayUp}"
                         ExName="TodayUp"
-                        Header="{x:Static resx:ResUI.LvTodayUploadDataAmount}" />
+                        Header="{x:Static resx:ResUI.SpColTodayUp}" />
 <base:MyDGTextColumn
                         x:Name="colTodayDown"
                         Width="100"
                         Binding="{Binding TodayDown}"
                         ExName="TodayDown"
-                        Header="{x:Static resx:ResUI.LvTodayDownloadDataAmount}" />
+                        Header="{x:Static resx:ResUI.SpColTodayDown}" />
 <base:MyDGTextColumn
                         x:Name="colTotalUp"
                         Width="100"

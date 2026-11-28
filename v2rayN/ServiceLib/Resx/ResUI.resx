@@ -747,6 +747,12 @@
   <data name="SpClearSelection" xml:space="preserve">
     <value>Clear selection</value>
   </data>
+  <data name="SpColTodayDown" xml:space="preserve">
+    <value>Download ↓</value>
+  </data>
+  <data name="SpColTodayUp" xml:space="preserve">
+    <value>Upload ↑</value>
+  </data>
   <data name="SpSysProxyAdvancedMode" xml:space="preserve">
     <value>Advanced system proxy mode</value>
   </data>

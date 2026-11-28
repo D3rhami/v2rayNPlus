@@ -744,6 +744,12 @@
   <data name="SpClearSelection" xml:space="preserve">
     <value>لغو انتخاب</value>
   </data>
+  <data name="SpColTodayDown" xml:space="preserve">
+    <value>دانلود ↓</value>
+  </data>
+  <data name="SpColTodayUp" xml:space="preserve">
+    <value>آپلود ↑</value>
+  </data>
   <data name="SpSysProxyAdvancedMode" xml:space="preserve">
     <value>حالت پیشرفته پروکسی سیستم</value>
   </data>
