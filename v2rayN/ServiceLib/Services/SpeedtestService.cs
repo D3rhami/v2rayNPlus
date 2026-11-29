@@ -557,11 +557,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             var traceOk = exitIp != null;
 
             var enabled = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
-            UnblockNodeResult nodeResult;
+            Unblock.UnblockNodeResult nodeResult;
 
             if (latencyMedian < 0 && !traceOk)
             {
-                nodeResult = new UnblockNodeResult
+                nodeResult = new Unblock.UnblockNodeResult
                 {
                     LatencyMedianMs = -1,
                     AttemptsOk = 0,
@@ -572,7 +572,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     nodeResult.Services.Add(new Unblock.UnblockServiceResult
                     {
                         Service = service,
-                        Status = EUnblockStatus.Fail,
+                        Status = Unblock.EUnblockStatus.Fail,
                         Evidence = new Unblock.UnblockCheckEvidence { Reason = "skipped: node failed the ping check" },
                     });
                 }
