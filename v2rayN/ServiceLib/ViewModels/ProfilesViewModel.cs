@@ -84,6 +84,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> SortServerResultCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> RemoveInvalidServerResultCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> KeepOnlyOkCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> ServerSpeedtestStopCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> FastRealPingCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> ToggleHideUnavailableCmd { get; }
 
@@ -220,6 +221,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             await RemoveInvalidServerResult();
         });
+        ServerSpeedtestStopCmd = ReactiveCommand.Create(() => ServerSpeedtestStop());
         KeepOnlyOkCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             var removeIds = ProfileItems
@@ -378,7 +380,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             item.Delay = result.Delay.ToInt();
             item.DelayVal = result.Delay ?? string.Empty;
-            if (HideUnavailable && result.Unblock == null && item.Delay < 0)
+            if (HideUnavailable && item.Delay < 0)
             {
                 _pendingHideIds.Add(result.IndexId);
                 if (_pendingHideIds.Count >= HideBatchSize)

@@ -762,6 +762,9 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(none) - direct</value>
   </data>
+  <data name="SpStopTests" xml:space="preserve">
+    <value>Stop tests</value>
+  </data>
   <data name="SpNoProfilesWithoutOk" xml:space="preserve">
     <value>Bunny: no profiles without at least one OK found</value>
   </data>

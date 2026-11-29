@@ -163,6 +163,15 @@
                     </Button.ToolTip>
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
                 </Button>
+                <Button
+                    x:Name="btnSpeedtestStop"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    ToolTip="{x:Static resx:ResUI.SpStopTests}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" />
+                </Button>
             </WrapPanel>
             </DockPanel>
             <DataGrid
@@ -255,6 +264,11 @@
                             Height="{StaticResource MenuItemHeight}"
                             Header="{x:Static resx:ResUI.menuBunnyTest}"
                             InputGestureText="Ctrl+Alt+B" />
+                        <MenuItem
+                            x:Name="menuSpeedtestStop"
+                            Height="{StaticResource MenuItemHeight}"
+                            Header="{x:Static resx:ResUI.SpStopTests}"
+                            InputGestureText="Ctrl+Alt+S" />
                         <MenuItem
                             x:Name="menuSortServerResult"
                             Height="{StaticResource MenuItemHeight}"

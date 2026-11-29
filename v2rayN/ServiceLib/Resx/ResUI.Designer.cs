@@ -6835,6 +6835,11 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpNoneNode", resourceCulture);
             }
         }
+        public static string SpStopTests {
+            get {
+                return ResourceManager.GetString("SpStopTests", resourceCulture);
+            }
+        }
         public static string SpNoProfilesWithoutOk {
             get {
                 return ResourceManager.GetString("SpNoProfilesWithoutOk", resourceCulture);

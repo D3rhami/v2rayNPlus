@@ -759,6 +759,9 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(بدون) - مستقیم</value>
   </data>
+  <data name="SpStopTests" xml:space="preserve">
+    <value>توقف تست‌ها</value>
+  </data>
   <data name="SpNoProfilesWithoutOk" xml:space="preserve">
     <value>بانی: هیچ پروفایلی بدون حداقل یک اوکی پیدا نشد</value>
   </data>
