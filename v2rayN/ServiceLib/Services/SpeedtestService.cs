@@ -494,7 +494,36 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             handler.ConnectTimeout = Global.LocalFetch;
             using var client = new HttpClient(handler, false);
 
+            using var traceCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            traceCts.CancelAfter(TimeSpan.FromSeconds(5));
+            var traceTask = Task.Run(async () =>
+            {
+                string? ip = null;
+                string? country = null;
+                try
+                {
+                    var trace = await client.GetStringAsync("http://www.cloudflare.com/cdn-cgi/trace", traceCts.Token);
+                    foreach (var line in trace.Split('\n'))
+                    {
+                        if (line.StartsWith("ip=", StringComparison.Ordinal))
+                        {
+                            ip = line[3..].Trim();
+                        }
+                        else if (line.StartsWith("loc=", StringComparison.Ordinal))
+                        {
+                            country = line[4..].Trim().ToUpperInvariant();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog(_tag, ex);
+                }
+                return (ip, country);
+            }, ct);
+
             var attempts = new List<int>();
+            var failStreak = 0;
             for (var i = 0; i < 3; i++)
             {
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -502,6 +531,15 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 if (time > 0)
                 {
                     attempts.Add(time);
+                    failStreak = 0;
+                }
+                else
+                {
+                    failStreak++;
+                    if (failStreak >= 2)
+                    {
+                        break;
+                    }
                 }
             }
             attempts.Sort();
@@ -511,12 +549,13 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                     ? attempts[attempts.Count / 2]
                     : (attempts[attempts.Count / 2 - 1] + attempts[attempts.Count / 2]) / 2;
 
-            string? exitIp = null;
-            string? exitCountry = null;
+            var (exitIp, exitCountry) = await traceTask;
+            var traceOk = exitIp != null;
+
             var enabled = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
             UnblockNodeResult nodeResult;
 
-            if (latencyMedian < 0)
+            if (latencyMedian < 0 && !traceOk)
             {
                 nodeResult = new UnblockNodeResult
                 {
@@ -536,35 +575,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             else
             {
-                var servicesTask = Unblock.UnblockChecker.CheckServicesAsync(client, enabled, ct);
-
-                using var traceCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                traceCts.CancelAfter(TimeSpan.FromSeconds(5));
-                try
-                {
-                    var trace = await client.GetStringAsync("http://www.cloudflare.com/cdn-cgi/trace", traceCts.Token);
-                    foreach (var line in trace.Split('\n'))
-                    {
-                        if (line.StartsWith("ip=", StringComparison.Ordinal))
-                        {
-                            exitIp = line[3..].Trim();
-                        }
-                        else if (line.StartsWith("loc=", StringComparison.Ordinal))
-                        {
-                            exitCountry = line[4..].Trim().ToUpperInvariant();
-                        }
-                    }
-                }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    Logging.SaveLog(_tag, ex);
-                }
-
-                nodeResult = await servicesTask;
+                nodeResult = await Unblock.UnblockChecker.CheckServicesAsync(client, enabled, ct);
             }
 
             nodeResult.ExitIp = exitIp;
