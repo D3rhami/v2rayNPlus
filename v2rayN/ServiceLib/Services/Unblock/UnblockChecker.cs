@@ -10,14 +10,11 @@ public static class UnblockChecker
     {
         var nodeResult = new UnblockNodeResult();
 
-        foreach (var service in services)
+        var tasks = services.Select(service => CheckOneServiceAsync(client, service, ct)).ToList();
+        var results = await Task.WhenAll(tasks);
+        foreach (var result in results)
         {
-            nodeResult.Services.Add(await CheckOneServiceAsync(client, service, ct));
-
-            if (ct.IsCancellationRequested)
-            {
-                break;
-            }
+            nodeResult.Services.Add(result);
         }
 
         return nodeResult;

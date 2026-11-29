@@ -513,34 +513,60 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             string? exitIp = null;
             string? exitCountry = null;
-            try
+            var enabled = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
+            UnblockNodeResult nodeResult;
+
+            if (latencyMedian < 0)
             {
-                using var traceCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                traceCts.CancelAfter(TimeSpan.FromSeconds(5));
-                var trace = await client.GetStringAsync("http://www.cloudflare.com/cdn-cgi/trace", traceCts.Token);
-                foreach (var line in trace.Split('\n'))
+                nodeResult = new UnblockNodeResult
                 {
-                    if (line.StartsWith("ip=", StringComparison.Ordinal))
+                    LatencyMedianMs = -1,
+                    AttemptsOk = 0,
+                    AttemptsTotal = 3,
+                };
+                foreach (var service in enabled)
+                {
+                    nodeResult.Services.Add(new Unblock.UnblockServiceResult
                     {
-                        exitIp = line[3..].Trim();
-                    }
-                    else if (line.StartsWith("loc=", StringComparison.Ordinal))
-                    {
-                        exitCountry = line[4..].Trim().ToUpperInvariant();
-                    }
+                        Service = service,
+                        Status = EUnblockStatus.Fail,
+                        Evidence = new Unblock.UnblockCheckEvidence { Reason = "skipped: node failed the ping check" },
+                    });
                 }
             }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            else
             {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                Logging.SaveLog(_tag, ex);
+                var servicesTask = Unblock.UnblockChecker.CheckServicesAsync(client, enabled, ct);
+
+                using var traceCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                traceCts.CancelAfter(TimeSpan.FromSeconds(5));
+                try
+                {
+                    var trace = await client.GetStringAsync("http://www.cloudflare.com/cdn-cgi/trace", traceCts.Token);
+                    foreach (var line in trace.Split('\n'))
+                    {
+                        if (line.StartsWith("ip=", StringComparison.Ordinal))
+                        {
+                            exitIp = line[3..].Trim();
+                        }
+                        else if (line.StartsWith("loc=", StringComparison.Ordinal))
+                        {
+                            exitCountry = line[4..].Trim().ToUpperInvariant();
+                        }
+                    }
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog(_tag, ex);
+                }
+
+                nodeResult = await servicesTask;
             }
 
-            var enabled = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
-            var nodeResult = await Unblock.UnblockChecker.CheckServicesAsync(client, enabled, ct);
             nodeResult.ExitIp = exitIp;
             nodeResult.ExitCountry = exitCountry;
             nodeResult.LatencyMedianMs = latencyMedian;
