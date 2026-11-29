@@ -623,21 +623,6 @@ public partial class ProfilesViewModel : MyReactiveObject
                         TotalUp = t22 == null ? "" : Utils.HumanFy(t22.TotalUp)
                     }).OrderBy(t => t.Sort).ToList();
 
-        lstModel.Insert(0, new ProfileItemModel
-        {
-            IndexId = Global.NoneNodeId,
-            ConfigType = EConfigType.Custom,
-            Remarks = ResUI.SpNoneNode,
-            Sort = -1,
-            IsActive = _config.IndexId.IsNullOrEmpty(),
-            DelayVal = string.Empty,
-            SpeedVal = string.Empty,
-            TodayDown = string.Empty,
-            TodayUp = string.Empty,
-            TotalDown = string.Empty,
-            TotalUp = string.Empty
-        });
-
         if (HideUnavailable)
         {
             lstModel = lstModel.Where(t => t.Delay >= 0).ToList();
