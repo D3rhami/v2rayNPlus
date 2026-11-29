@@ -536,6 +536,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 else
                 {
                     failStreak++;
+                    if (traceTask.IsCompleted && traceTask.Result.ip == null)
+                    {
+                        break;
+                    }
                     if (failStreak >= 2)
                     {
                         break;
