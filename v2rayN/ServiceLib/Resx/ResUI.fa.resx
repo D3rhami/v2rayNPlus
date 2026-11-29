@@ -756,6 +756,9 @@
   <data name="SpKeepOkRemovedTip" xml:space="preserve">
     <value>بانی: {0} پروفایل بدون حداقل یک اوکی حذف شد</value>
   </data>
+  <data name="SpNoneNode" xml:space="preserve">
+    <value>(بدون) - مستقیم</value>
+  </data>
   <data name="SpNoProfilesWithoutOk" xml:space="preserve">
     <value>بانی: هیچ پروفایلی بدون حداقل یک اوکی پیدا نشد</value>
   </data>

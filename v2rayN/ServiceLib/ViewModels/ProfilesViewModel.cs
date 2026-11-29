@@ -223,7 +223,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         KeepOnlyOkCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             var removeIds = ProfileItems
-                .Where(t => !(t.YouTubeStatus == 1 || t.NetflixStatus == 1 || t.GeminiStatus == 1 || t.ChatGptStatus == 1))
+                .Where(t => t.IndexId != Global.NoneNodeId && !(t.YouTubeStatus == 1 || t.NetflixStatus == 1 || t.GeminiStatus == 1 || t.ChatGptStatus == 1))
                 .Select(t => t.IndexId)
                 .ToList();
             if (removeIds.Count == 0)
@@ -623,6 +623,21 @@ public partial class ProfilesViewModel : MyReactiveObject
                         TotalUp = t22 == null ? "" : Utils.HumanFy(t22.TotalUp)
                     }).OrderBy(t => t.Sort).ToList();
 
+        lstModel.Insert(0, new ProfileItemModel
+        {
+            IndexId = Global.NoneNodeId,
+            ConfigType = EConfigType.Custom,
+            Remarks = ResUI.SpNoneNode,
+            Sort = -1,
+            IsActive = _config.IndexId.IsNullOrEmpty(),
+            DelayVal = string.Empty,
+            SpeedVal = string.Empty,
+            TodayDown = string.Empty,
+            TodayUp = string.Empty,
+            TotalDown = string.Empty,
+            TotalUp = string.Empty
+        });
+
         if (HideUnavailable)
         {
             lstModel = lstModel.Where(t => t.Delay >= 0).ToList();
@@ -693,7 +708,7 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task EditServerAsync()
     {
-        if (string.IsNullOrEmpty(SelectedProfile?.IndexId))
+        if (string.IsNullOrEmpty(SelectedProfile?.IndexId) || SelectedProfile.IndexId == Global.NoneNodeId)
         {
             return;
         }
@@ -801,8 +816,13 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     public async Task SetDefaultServer()
     {
-        if (string.IsNullOrEmpty(SelectedProfile?.IndexId))
+        if (SelectedProfile == null || SelectedProfile.IndexId.IsNullOrEmpty())
         {
+            return;
+        }
+        if (SelectedProfile.IndexId == Global.NoneNodeId)
+        {
+            await ReleaseActiveServer();
             return;
         }
         await SetDefaultServer(SelectedProfile.IndexId);

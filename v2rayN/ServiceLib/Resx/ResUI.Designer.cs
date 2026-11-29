@@ -6830,6 +6830,11 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpKeepOkRemovedTip", resourceCulture);
             }
         }
+        public static string SpNoneNode {
+            get {
+                return ResourceManager.GetString("SpNoneNode", resourceCulture);
+            }
+        }
         public static string SpNoProfilesWithoutOk {
             get {
                 return ResourceManager.GetString("SpNoProfilesWithoutOk", resourceCulture);
