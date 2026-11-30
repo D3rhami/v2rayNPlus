@@ -759,6 +759,9 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(بدون) - مستقیم</value>
   </data>
+  <data name="SpNoActiveNode" xml:space="preserve">
+    <value>هیچ نود فعالی انتخاب نشده - اول یک نود را انتخاب کنید و Enter بزنید</value>
+  </data>
   <data name="SpStopTests" xml:space="preserve">
     <value>توقف تست‌ها</value>
   </data>

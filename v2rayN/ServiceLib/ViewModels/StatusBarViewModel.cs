@@ -375,6 +375,13 @@ public partial class StatusBarViewModel : MyReactiveObject
         {
             return;
         }
+        var defaultServer = await ConfigHandler.GetDefaultServer(_config);
+        if (defaultServer == null)
+        {
+            NoticeManager.Instance.Enqueue(ResUI.SpNoActiveNode);
+            SystemProxySelected = (int)_config.SystemProxyItem.SysProxyType;
+            return;
+        }
         _config.SystemProxyItem.SysProxyType = type;
         await ChangeSystemProxyAsync(type, true);
         NoticeManager.Instance.SendMessageEx($"{ResUI.TipChangeSystemProxy} - {_config.SystemProxyItem.SysProxyType}");
@@ -441,6 +448,14 @@ public partial class StatusBarViewModel : MyReactiveObject
     {
         if (_config.TunModeItem.EnableTun == EnableTun)
         {
+            return;
+        }
+
+        var defaultServer = await ConfigHandler.GetDefaultServer(_config);
+        if (EnableTun && defaultServer == null)
+        {
+            NoticeManager.Instance.Enqueue(ResUI.SpNoActiveNode);
+            EnableTun = false;
             return;
         }
 

@@ -762,6 +762,9 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(none) - direct</value>
   </data>
+  <data name="SpNoActiveNode" xml:space="preserve">
+    <value>No active node - select a node in the table and press Enter first</value>
+  </data>
   <data name="SpStopTests" xml:space="preserve">
     <value>Stop tests</value>
   </data>
