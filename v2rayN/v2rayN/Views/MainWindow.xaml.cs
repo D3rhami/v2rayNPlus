@@ -167,10 +167,7 @@ public partial class MainWindow
 
     private void OnProgramStarted(object state, bool timeout)
     {
-        Application.Current?.Dispatcher.Invoke(() =>
-        {
-            ShowHideWindow(true);
-        });
+        Application.Current?.Dispatcher.InvokeAsync(() => ShowHideWindow(true));
     }
 
     private async Task DelegateSnackMsg(string content)

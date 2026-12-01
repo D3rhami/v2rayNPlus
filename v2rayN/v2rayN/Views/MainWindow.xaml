@@ -476,8 +476,8 @@
                     </Grid>
                     <materialDesign:Snackbar
                         x:Name="MainSnackbar"
-                        Background="#1A1D23"
-                        Foreground="#E4E4E4"
+                        Background="{DynamicResource BgSurface}"
+                        Foreground="{DynamicResource TextPrimary}"
                         MessageQueue="{materialDesign:MessageQueue}" />
                 </Grid>
             </DockPanel>

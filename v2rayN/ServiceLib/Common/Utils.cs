@@ -165,7 +165,7 @@ public class Utils
             return $"{amount:f1} B";
         }
 
-        string[] units = ["KB", "MB", "GB", "TB", "PB"];
+        string[] units = ["B", "KB", "MB", "GB", "TB", "PB"];
         var unitIndex = 0;
         double size = amount;
 

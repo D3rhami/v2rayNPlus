@@ -371,6 +371,13 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return true;
     }
 
+    private enum NodeOutcome
+    {
+        Skipped,
+        Dead,
+        Ok,
+    }
+
     private async Task RunUnblockTestAsync(List<ServerTestItem> lstSelected, CancellationToken ct, int pageSize = 0)
     {
         var enabledServices = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
@@ -406,14 +413,36 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             await UpdateFunc("", string.Format(ResUI.SpBunnyTestingPage, pageNo, totalPages, lstSelected.Count));
 
             var lst = lstTest[pageNo - 1];
-            var ret = await RunUnblockPageAsync(lst, ct);
+            var pageResults = new ConcurrentDictionary<string, NodeOutcome>();
+            var pageTimer = Stopwatch.StartNew();
+            var ret = await RunUnblockPageAsync(lst, ct, pageResults);
+            pageTimer.Stop();
             if (ret == false)
             {
                 lstFailed.AddRange(lst);
             }
-            if (pageNo < totalPages)
+            var pageOk = 0;
+            var pageDead = 0;
+            foreach (var it in lst)
             {
-                await Task.Delay(_delayInterval, ct);
+                switch (pageResults.GetValueOrDefault(it.IndexId))
+                {
+                    case NodeOutcome.Dead:
+                        pageDead++;
+                        break;
+
+                    case NodeOutcome.Ok:
+                        pageOk++;
+                        break;
+                }
+            }
+            if (pageOk + pageDead > 0)
+            {
+                await UpdateFunc("", $"Bunny page {pageNo}/{totalPages} — {pageOk} ok, {pageDead} dead");
+            }
+            if (pageNo < totalPages && pageTimer.Elapsed < _delayInterval)
+            {
+                await Task.Delay(_delayInterval - pageTimer.Elapsed, ct);
             }
         }
 
@@ -428,9 +457,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         }
     }
 
-    private async Task<bool> RunUnblockPageAsync(List<ServerTestItem> selecteds, CancellationToken ct)
+    private async Task<bool> RunUnblockPageAsync(List<ServerTestItem> selecteds, CancellationToken ct,
+        ConcurrentDictionary<string, NodeOutcome> pageResults)
     {
         ProcessService processService = null;
+        using var pageCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         try
         {
             processService = await CoreManager.Instance.LoadCoreConfigSpeedtest(selecteds);
@@ -438,25 +469,28 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 return false;
             }
-            await Task.Delay(1000, ct);
+
+            _ = WatchCoreExitAsync(processService, pageCts);
+            await Task.Delay(1000, pageCts.Token);
 
             var parallelOptions = new ParallelOptions
             {
                 MaxDegreeOfParallelism = selecteds.Count,
-                CancellationToken = ct,
+                CancellationToken = pageCts.Token,
             };
 
             await Parallel.ForEachAsync(selecteds, parallelOptions, async (it, innerCt) =>
             {
                 if (!it.AllowTest)
                 {
+                    pageResults[it.IndexId] = NodeOutcome.Skipped;
                     await UpdateFunc(it.IndexId, ResUI.SpeedtestingSkip);
                     return;
                 }
 
                 try
                 {
-                    await DoUnblockCheckAsync(it, innerCt);
+                    await DoUnblockCheckAsync(it, innerCt, pageResults);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -472,12 +506,25 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         {
             throw;
         }
+        catch (OperationCanceledException) when (processService != null && processService.HasExited)
+        {
+            await MarkUntestedNodesFailedAsync(selecteds, pageResults);
+            return false;
+        }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
         }
         finally
         {
+            try
+            {
+                pageCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+
             if (processService != null)
             {
                 await processService?.StopAsync();
@@ -486,7 +533,64 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return true;
     }
 
-    private async Task DoUnblockCheckAsync(ServerTestItem it, CancellationToken ct)
+    private static async Task WatchCoreExitAsync(ProcessService processService, CancellationTokenSource pageCts)
+    {
+        try
+        {
+            while (true)
+            {
+                if (processService.HasExited)
+                {
+                    pageCts.Cancel();
+                    return;
+                }
+                await Task.Delay(250, pageCts.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    private async Task MarkUntestedNodesFailedAsync(List<ServerTestItem> selecteds,
+        ConcurrentDictionary<string, NodeOutcome> pageResults)
+    {
+        var enabled = _config.SpeedTestItem.UnblockServices ?? Global.UnblockDefaultServices;
+        foreach (var it in selecteds)
+        {
+            if (pageResults.ContainsKey(it.IndexId))
+            {
+                continue;
+            }
+            var nodeResult = new Unblock.UnblockNodeResult
+            {
+                LatencyMedianMs = -1,
+                AttemptsOk = 0,
+                AttemptsTotal = 3,
+            };
+            foreach (var service in enabled)
+            {
+                nodeResult.Services.Add(new Unblock.UnblockServiceResult
+                {
+                    Service = service,
+                    Status = Unblock.EUnblockStatus.Fail,
+                    Evidence = new Unblock.UnblockCheckEvidence { Reason = "skipped: test core stopped" },
+                });
+            }
+            ProfileExManager.Instance.SetTestUnblock(it.IndexId, nodeResult);
+            await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = "-1", Unblock = nodeResult });
+        }
+    }
+
+    private async Task DoUnblockCheckAsync(ServerTestItem it, CancellationToken ct,
+        ConcurrentDictionary<string, NodeOutcome> pageResults)
     {
         try
         {
@@ -524,14 +628,28 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             var attempts = new List<int>();
             var failStreak = 0;
+            var alive = false;
             for (var i = 0; i < 3; i++)
             {
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                var time = await ConnectionHandler.GetRealPingTime(client, attemptCts.Token);
+                if (!alive)
+                {
+                    attemptCts.CancelAfter(TimeSpan.FromSeconds(3));
+                }
+                int time;
+                try
+                {
+                    time = await ConnectionHandler.GetRealPingTime(client, attemptCts.Token);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    time = -1;
+                }
                 if (time > 0)
                 {
                     attempts.Add(time);
                     failStreak = 0;
+                    alive = true;
                 }
                 else
                 {
@@ -561,6 +679,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
 
             if (latencyMedian < 0 && !traceOk)
             {
+                pageResults[it.IndexId] = NodeOutcome.Dead;
                 nodeResult = new Unblock.UnblockNodeResult
                 {
                     LatencyMedianMs = -1,
@@ -579,6 +698,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             }
             else
             {
+                pageResults[it.IndexId] = NodeOutcome.Ok;
                 nodeResult = await Unblock.UnblockChecker.CheckServicesAsync(client, enabled, ct);
             }
 

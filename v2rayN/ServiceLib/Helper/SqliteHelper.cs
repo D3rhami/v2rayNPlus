@@ -10,12 +10,56 @@ public sealed class SQLiteHelper
     private SQLiteConnection _db;
     private SQLiteAsyncConnection _dbAsync;
     private readonly string _configDB = "guiNDB.db";
+    private static readonly TimeSpan _busyTimeout = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan[] _lockedRetryDelays = [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(700)];
 
     public SQLiteHelper()
     {
         _connstr = Utils.GetConfigPath(_configDB);
         _db = new SQLiteConnection(_connstr, false);
+        ConfigureConnection(_db);
         _dbAsync = new SQLiteAsyncConnection(_connstr, false);
+        ConfigureConnection(_dbAsync.GetConnection());
+    }
+
+    private static void ConfigureConnection(SQLiteConnection connection)
+    {
+        connection.BusyTimeout = _busyTimeout;
+        try
+        {
+            connection.EnableWriteAheadLogging();
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("SQLiteHelper", ex);
+        }
+    }
+
+    private static bool IsLockedError(Exception exception)
+    {
+        if (exception is SQLiteException sqliteException)
+        {
+            var code = (int)sqliteException.Result & 0xFF;
+            return code == (int)SQLite3.Result.Busy || code == (int)SQLite3.Result.Locked;
+        }
+        var message = exception.Message;
+        return message.Contains("database is locked", StringComparison.OrdinalIgnoreCase)
+            || message.Contains("database is busy", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static async Task<T> RunWithRetryAsync<T>(Func<Task<T>> action)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return await action().ConfigureAwait(false);
+            }
+            catch (Exception ex) when (attempt < _lockedRetryDelays.Length && IsLockedError(ex))
+            {
+                await Task.Delay(_lockedRetryDelays[attempt]).ConfigureAwait(false);
+            }
+        }
     }
 
     public CreateTableResult CreateTable<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
@@ -23,75 +67,84 @@ public sealed class SQLiteHelper
         return _db.CreateTable<T>();
     }
 
-    public async Task<int> InsertAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
+    public Task<int> InsertAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
     {
-        var count = 0;
-        await _dbAsync.RunInTransactionAsync(connection =>
+        return RunWithRetryAsync(async () =>
         {
-            foreach (var model in models)
+            var count = 0;
+            await _dbAsync.RunInTransactionAsync(connection =>
             {
-                count += connection.Insert(model, typeof(T));
-            }
-        }).ConfigureAwait(false);
-        return count;
+                foreach (var model in models)
+                {
+                    count += connection.Insert(model, typeof(T));
+                }
+            }).ConfigureAwait(false);
+            return count;
+        });
     }
 
-    public async Task<int> ReplaceAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
+    public Task<int> ReplaceAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
     {
-        var count = 0;
-        await _dbAsync.RunInTransactionAsync(connection =>
+        return RunWithRetryAsync(async () =>
         {
-            foreach (var model in models)
+            var count = 0;
+            await _dbAsync.RunInTransactionAsync(connection =>
             {
-                count += connection.InsertOrReplace(model, typeof(T));
-            }
-        }).ConfigureAwait(false);
-        return count;
+                foreach (var model in models)
+                {
+                    count += connection.InsertOrReplace(model, typeof(T));
+                }
+            }).ConfigureAwait(false);
+            return count;
+        });
     }
 
-    public async Task<int> InsertAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
+    public Task<int> InsertAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
     {
-        return await _dbAsync.InsertAsync(model, typeof(T));
+        return RunWithRetryAsync(() => _dbAsync.InsertAsync(model, typeof(T)));
     }
 
-    public async Task<int> ReplaceAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
+    public Task<int> ReplaceAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
     {
-        return await _dbAsync.InsertOrReplaceAsync(model, typeof(T));
+        return RunWithRetryAsync(() => _dbAsync.InsertOrReplaceAsync(model, typeof(T)));
     }
 
-    public async Task<int> UpdateAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
+    public Task<int> UpdateAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
     {
-        return await _dbAsync.UpdateAsync(model, typeof(T));
+        return RunWithRetryAsync(() => _dbAsync.UpdateAsync(model, typeof(T)));
     }
 
-    public async Task<int> UpdateAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
+    public Task<int> UpdateAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(IEnumerable<T> models)
     {
-        var count = 0;
-        await _dbAsync.RunInTransactionAsync(connection =>
+        return RunWithRetryAsync(async () =>
         {
-            foreach (var model in models)
+            var count = 0;
+            await _dbAsync.RunInTransactionAsync(connection =>
             {
-                count += connection.Update(model, typeof(T));
-            }
-        }).ConfigureAwait(false);
-        return count;
+                foreach (var model in models)
+                {
+                    count += connection.Update(model, typeof(T));
+                }
+            }).ConfigureAwait(false);
+            return count;
+        });
     }
 
     public async Task<int> DeleteAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(T model)
     {
-        var mapping = await _dbAsync.GetMappingAsync(typeof(T));
+        var mapping = await _dbAsync.GetMappingAsync(typeof(T)).ConfigureAwait(false);
         var primaryKey = mapping.PK ?? throw new NotSupportedException($"Cannot delete {mapping.TableName}: it has no PK");
-        return await _dbAsync.DeleteAsync(primaryKey.GetValue(model), mapping);
+        return await RunWithRetryAsync(() => _dbAsync.DeleteAsync(primaryKey.GetValue(model), mapping)).ConfigureAwait(false);
     }
 
-    public async Task<int> DeleteAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
+    public Task<int> DeleteAllAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>()
     {
-        return await _dbAsync.DeleteAllAsync<T>();
+        return RunWithRetryAsync(() => _dbAsync.DeleteAllAsync<T>());
     }
 
-    public async Task<int> ExecuteAsync(string sql)
+    public Task<int> ExecuteAsync(string sql)
     {
-        return await _dbAsync.ExecuteAsync(sql);
+        return RunWithRetryAsync(() => _dbAsync.ExecuteAsync(sql));
     }
 
     public async Task<List<T>> QueryAsync<[DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.All)] T>(string sql) where T : new()

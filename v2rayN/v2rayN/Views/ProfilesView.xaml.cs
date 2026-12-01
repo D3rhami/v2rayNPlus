@@ -161,14 +161,14 @@ public partial class ProfilesView
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
+            });
+
             AppEvents.AppExitRequested
               .AsObservable()
               .ObserveOn(RxSchedulers.MainThreadScheduler)
-              .Subscribe(_ => StorageUI())
-              .DisposeWith(disposables);
-        });
+              .Subscribe(_ => StorageUI());
 
-        RestoreUI();
+            RestoreUI();
     }
 
     #region Event
@@ -187,7 +187,7 @@ public partial class ProfilesView
 
     public void RefreshServersBiz()
     {
-        if (lstProfiles.SelectedIndex > 0)
+        if (lstProfiles.SelectedIndex >= 0)
         {
             lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
         }
@@ -296,10 +296,10 @@ public partial class ProfilesView
                     break;
 
                 case Key.S:
+                    e.Handled = true;
                     lstProfiles.SelectedItems.Clear();
                     ViewModel?.ClearSelection();
                     await ViewModel?.ReleaseActiveServer();
-                    e.Handled = true;
                     break;
 
                 case Key.C:
@@ -502,13 +502,15 @@ public partial class ProfilesView
         try
         {
             List<ColumnItem> lvColumnItem = [];
+            var visibleIndex = 0;
             foreach (var item2 in lstProfiles.Columns.Cast<MyDGTextColumn>())
             {
+                var visible = item2.Visibility == Visibility.Visible;
                 lvColumnItem.Add(new()
                 {
                     Name = item2.ExName,
-                    Width = (int)(item2.Visibility == Visibility.Visible ? item2.ActualWidth : -1),
-                    Index = item2.DisplayIndex
+                    Width = (int)(visible ? item2.ActualWidth : -1),
+                    Index = visible ? visibleIndex++ : -1
                 });
             }
             _config.UiItem.MainColumnItem = lvColumnItem;
@@ -575,8 +577,7 @@ public partial class ProfilesView
                 return;           // Abort
             }
             // Find the data behind the ListViewItem
-            var item = (ProfileItemModel)listView.ItemContainerGenerator.ItemFromContainer(listViewItem);
-            if (item == null)
+            if (listView.ItemContainerGenerator.ItemFromContainer(listViewItem) is not ProfileItemModel item)
             {
                 return;                   // Abort
             }
@@ -613,8 +614,7 @@ public partial class ProfilesView
                 return;
             }
             // Find the data behind the Item
-            var item = (ProfileItemModel)listView.ItemContainerGenerator.ItemFromContainer(listViewItem);
-            if (item == null)
+            if (listView.ItemContainerGenerator.ItemFromContainer(listViewItem) is not ProfileItemModel item)
             {
                 return;
             }

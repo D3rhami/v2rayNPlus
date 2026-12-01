@@ -291,7 +291,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         AppEvents.AddServerViaClipboardRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ => await AddServerViaClipboardAsync(null));
+            .SubscribeAsync(async _ => await AddServerViaClipboardAsync(null), ex => Logging.SaveLog("MainWindowViewModel.AddServerViaClipboardRequested", ex));
 
         AppEvents.HasUpdateNotified
             .AsObservable()
@@ -303,7 +303,7 @@ public partial class MainWindowViewModel : MyReactiveObject
         ProfilesViewModel.RefreshServersRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ => await RefreshServersDispatcherAsync());
+            .SubscribeAsync(async _ => await RefreshServersDispatcherAsync(), ex => Logging.SaveLog("MainWindowViewModel.RefreshServersRequested", ex));
 
         var vmReloadRequestedList = new List<IObservable<RxVoid>>
         {
@@ -316,18 +316,18 @@ public partial class MainWindowViewModel : MyReactiveObject
         {
             reloadRequested
                 .ObserveOn(RxSchedulers.MainThreadScheduler)
-                .SubscribeAsync(async _ => await Reload());
+                .SubscribeAsync(async _ => await Reload(), ex => Logging.SaveLog("MainWindowViewModel.ReloadRequested", ex));
         }
 
         StatusBarViewModel.AddServerViaScanRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ => await AddServerViaScanAsync());
+            .SubscribeAsync(async _ => await AddServerViaScanAsync(), ex => Logging.SaveLog("MainWindowViewModel.AddServerViaScanRequested", ex));
 
         StatusBarViewModel.AddServerViaClipboardRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ => await AddServerViaClipboardAsync(null));
+            .SubscribeAsync(async _ => await AddServerViaClipboardAsync(null), ex => Logging.SaveLog("MainWindowViewModel.AddServerViaClipboardRequested", ex));
 
         StatusBarViewModel.ShowHideWindowRequested
             .AsObservable()
@@ -335,45 +335,52 @@ public partial class MainWindowViewModel : MyReactiveObject
             .SubscribeAsync(async blShow =>
             {
                 await ShowHideWindowInteraction.HandleSafe(blShow);
-            });
+            }, ex => Logging.SaveLog("MainWindowViewModel.ShowHideWindowRequested", ex));
 
         StatusBarViewModel.SetDefaultServerRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async indexId => await ProfilesViewModel.SetDefaultServer(indexId));
+            .SubscribeAsync(async indexId => await ProfilesViewModel.SetDefaultServer(indexId), ex => Logging.SaveLog("MainWindowViewModel.SetDefaultServerRequested", ex));
 
         StatusBarViewModel.SubscriptionsUpdateRequested
             .AsObservable()
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async blProxy => await UpdateSubscriptionProcess("", blProxy));
+            .SubscribeAsync(async blProxy => await UpdateSubscriptionProcess("", blProxy), ex => Logging.SaveLog("MainWindowViewModel.SubscriptionsUpdateRequested", ex));
 
         _ = Init();
     }
 
     private async Task Init()
     {
-        AppManager.Instance.ShowInTaskbar = true;
-
-        if (DesignMode)
+        try
         {
-            return;
+            AppManager.Instance.ShowInTaskbar = true;
+
+            if (DesignMode)
+            {
+                return;
+            }
+
+            //await ConfigHandler.InitBuiltinRouting(_config);
+            await ConfigHandler.InitBuiltinDNS(_config);
+            await ConfigHandler.InitBuiltinFullConfigTemplate(_config);
+            await ProfileExManager.Instance.Init();
+            await CoreManager.Instance.Init(_config, UpdateHandler);
+            await CertPemManager.Instance.Init(_config);
+            TaskManager.Instance.RegUpdateTask(_config, UpdateTaskHandler);
+
+            if (_config.GuiItem.EnableStatistics || _config.GuiItem.DisplayRealTimeSpeed)
+            {
+                await StatisticsManager.Instance.Init(_config, UpdateStatisticsHandler);
+            }
+            await RefreshServersDispatcherAsync();
+
+            await Reload();
         }
-
-        //await ConfigHandler.InitBuiltinRouting(_config);
-        await ConfigHandler.InitBuiltinDNS(_config);
-        await ConfigHandler.InitBuiltinFullConfigTemplate(_config);
-        await ProfileExManager.Instance.Init();
-        await CoreManager.Instance.Init(_config, UpdateHandler);
-        await CertPemManager.Instance.Init(_config);
-        TaskManager.Instance.RegUpdateTask(_config, UpdateTaskHandler);
-
-        if (_config.GuiItem.EnableStatistics || _config.GuiItem.DisplayRealTimeSpeed)
+        catch (Exception ex)
         {
-            await StatisticsManager.Instance.Init(_config, UpdateStatisticsHandler);
+            Logging.SaveLog("MainWindowViewModel.Init", ex);
         }
-        await RefreshServersDispatcherAsync();
-
-        await Reload();
     }
 
     #endregion Init
@@ -554,7 +561,8 @@ public partial class MainWindowViewModel : MyReactiveObject
         if (content.IsNullOrEmpty())
         {
             var handler = HttpClientHelper.CreateProxySocketsHttpHandler(AppManager.Instance.GetLocalPort(EInboundProtocol.socks));
-            content = await new DownloadService { Handler = handler }.TryDownloadString(url);
+            using var downloadService = new DownloadService { Handler = handler, DisposeHandler = true };
+            content = await downloadService.TryDownloadString(url);
             if (content.IsNullOrEmpty())
             {
                 NoticeManager.Instance.SendMessageEx(ResUI.SpBunnyLogFetchFailed);
@@ -743,7 +751,14 @@ public partial class MainWindowViewModel : MyReactiveObject
             MainGirdOrientation = _config.UiItem.MainGirdOrientation;
             RxSchedulers.MainThreadScheduler.Schedule(async () =>
             {
-                await StatusBarViewModel.InboundDisplayStatus();
+                try
+                {
+                    await StatusBarViewModel.InboundDisplayStatus();
+                }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog("MainWindowViewModel.InboundDisplayStatus", ex);
+                }
             });
             await Reload();
         }
@@ -758,7 +773,14 @@ public partial class MainWindowViewModel : MyReactiveObject
             await ConfigHandler.InitBuiltinRouting(_config);
             RxSchedulers.MainThreadScheduler.Schedule(async () =>
             {
-                await StatusBarViewModel.RefreshRoutingsMenu();
+                try
+                {
+                    await StatusBarViewModel.RefreshRoutingsMenu();
+                }
+                catch (Exception ex)
+                {
+                    Logging.SaveLog("MainWindowViewModel.RefreshRoutingsMenu", ex);
+                }
             });
             await Reload();
         }
@@ -863,24 +885,31 @@ public partial class MainWindowViewModel : MyReactiveObject
             var aetherSession = AetherCoreManager.Instance.Session;
             RxSchedulers.MainThreadScheduler.Schedule(async () =>
             {
-                // PattN
-                if (aetherSession != null && !await AwaitAetherSessionAsync(aetherSession))
+                try
                 {
-                    return;
-                }
+                    // PattN
+                    if (aetherSession != null && !await AwaitAetherSessionAsync(aetherSession))
+                    {
+                        return;
+                    }
 
-                var result = await StatusBarViewModel.TestServerAvailability();
-                if (result == null || profileItem.IndexId.IsNullOrEmpty())
-                {
-                    return;
-                }
+                    var result = await StatusBarViewModel.TestServerAvailability();
+                    if (result == null || profileItem.IndexId.IsNullOrEmpty())
+                    {
+                        return;
+                    }
 
-                await ProfilesViewModel.SetSpeedTestResult(new()
+                    await ProfilesViewModel.SetSpeedTestResult(new()
+                    {
+                        IndexId = profileItem.IndexId,
+                        IpInfo = result.Ip,
+                        Delay = result.Time > 0 ? result.Time.ToString() : null
+                    });
+                }
+                catch (Exception ex)
                 {
-                    IndexId = profileItem.IndexId,
-                    IpInfo = result.Ip,
-                    Delay = result.Time > 0 ? result.Time.ToString() : null
-                });
+                    Logging.SaveLog("MainWindowViewModel.ReloadAvailabilityTest", ex);
+                }
             });
 
             var showClashUI = AppManager.Instance.IsRunningCore(ECoreType.sing_box);
@@ -969,7 +998,14 @@ public partial class MainWindowViewModel : MyReactiveObject
         await ConfigHandler.InitRouting(_config);
         RxSchedulers.MainThreadScheduler.Schedule(async () =>
         {
-            await StatusBarViewModel.RefreshRoutingsMenu();
+            try
+            {
+                await StatusBarViewModel.RefreshRoutingsMenu();
+            }
+            catch (Exception ex)
+            {
+                Logging.SaveLog("MainWindowViewModel.RefreshRoutingsMenu", ex);
+            }
         });
 
         await ConfigHandler.SaveConfig(_config);

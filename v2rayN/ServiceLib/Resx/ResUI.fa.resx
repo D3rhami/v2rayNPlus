@@ -760,13 +760,16 @@
     <value>(بدون) - مستقیم</value>
   </data>
   <data name="SpNoActiveNode" xml:space="preserve">
-    <value>هیچ نود فعالی انتخاب نشده - اول یک نود را انتخاب کنید و Enter بزنید</value>
+    <value>هیچ نود فعالی انتخاب نشده - اول یک نود را در جدول انتخاب کنید و Enter را بزنید</value>
   </data>
   <data name="SpStopTests" xml:space="preserve">
     <value>توقف تست‌ها</value>
   </data>
   <data name="SpNoProfilesWithoutOk" xml:space="preserve">
     <value>بانی: هیچ پروفایلی بدون حداقل یک اوکی پیدا نشد</value>
+  </data>
+  <data name="SpUpdateNoRelease" xml:space="preserve">
+    <value>این ریپوزیتوری هنوز انتشاراتی ندارد</value>
   </data>
   <data name="SpKeepOkRemoveConfirm" xml:space="preserve">
     <value>{0} پروفایل بدون حداقل یک اوکی (یوتیوب / نتفلیکس / جمینای / ChatGPT) از گروه فعلی حذف خواهند شد. ادامه می‌دهید؟</value>
@@ -2590,7 +2593,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>بانی: تست ChatGPT</value>
   </data>
   <data name="SpBunnyTestToolbarTip" xml:space="preserve">
-    <value>تست بانی: برای هر نود گروه فعلی، تاخیر واقعی (۳ تلاش) و اینکه آیا یوتیوب، نتفلیکس، جمینای و ChatGPT واقعا از طریق آن کار می‌کنند را بررسی می‌کند (OK / LOCK / RISK / FAIL). نتایج در ستون‌های Unblock جدول پر می‌شوند. کلید میانبر: Ctrl+Alt+B</value>
+    <value>تست بانی: برای هر نود گروه فعلی، تأخیر واقعی (۳ تلاش) و اینکه آیا یوتیوب، نتفلیکس، جمینای و ChatGPT واقعاً از طریق آن کار می‌کنند را بررسی می‌کند (OK / LOCK / RISK / FAIL). نتایج در ستون‌های Unblock جدول پر می‌شوند. کلید میانبر: Ctrl+Alt+B</value>
   </data>
   <data name="SpBunnyTestTableTip" xml:space="preserve">
     <value>تست بانی (یوتیوب / نتفلیکس / جمینای / ChatGPT) — با یک کلیک، یا Ctrl+Alt+B</value>
@@ -2608,7 +2611,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>حذف تکراری‌ها</value>
   </data>
   <data name="SpRemoveUnavailableTip" xml:space="preserve">
-    <value>حذف همه پروفایل‌های ناموفق (رد شده در تست). کلید میانبر: Ctrl+Alt+R</value>
+    <value>حذف همه پروفایل‌های ناموفق (ردشده در تست). کلید میانبر: Ctrl+Alt+R</value>
   </data>
   <data name="SpRemoveDuplicatesTip" xml:space="preserve">
     <value>حذف پروفایل‌های تکراری. کلید میانبر: Ctrl+Alt+D</value>
@@ -2626,7 +2629,7 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>{0} پروفایل تکراری از گروه فعلی حذف خواهند شد. ادامه می‌دهید؟</value>
   </data>
   <data name="SpRemoveUnavailableConfirm" xml:space="preserve">
-    <value>{0} پروفایل ناموفق (رد شده در تست) از گروه فعلی حذف خواهند شد. ادامه می‌دهید؟</value>
+    <value>{0} پروفایل ناموفق (ردشده در تست) از گروه فعلی حذف خواهند شد. ادامه می‌دهید؟</value>
   </data>
   <data name="SpNoDuplicateProfiles" xml:space="preserve">
     <value>بانی: هیچ پروفایل تکراری پیدا نشد</value>
@@ -2662,13 +2665,13 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
     <value>ChatGPT</value>
   </data>
   <data name="SpBunnyTestingPage" xml:space="preserve">
-    <value>تست بانی صفحه {0}/{1} ({2} کانفیگ)</value>
+    <value>تست بانی — صفحه {0} از {1} ({2} کانفیگ)</value>
   </data>
   <data name="SpBunnyLogFetching" xml:space="preserve">
     <value>بانی: در حال دریافت {0}</value>
   </data>
   <data name="SpBunnyLogFetchFailed" xml:space="preserve">
-    <value>بانی: دریافت هم مستقیم و هم از طریق پروکسی محلی ناموفق بود. ابتدا یک نود فعال راه‌اندازی کنید، یا لینک‌ها (ss:// vmess:// vless:// trojan://) را مستقیما با Ctrl+V بچسبانید</value>
+    <value>بانی: دریافت هم به‌صورت مستقیم و هم از طریق پروکسی محلی ناموفق بود. ابتدا یک نود سالم را راه‌اندازی کنید، یا لینک‌های اشتراک (ss:// vmess:// vless:// trojan://) را مستقیماً با Ctrl+V بچسبانید</value>
   </data>
   <data name="SpBunnyLogFetchedViaProxy" xml:space="preserve">
     <value>بانی: دریافت مستقیم ناموفق بود، از طریق پروکسی محلی دریافت شد ({0} کاراکتر)</value>

@@ -5,6 +5,7 @@ public sealed class AppManager
     #region Property
 
     private static readonly Lazy<AppManager> _instance = new(() => new());
+    private static readonly string _runningMarkerFile = Utils.GetConfigPath("app_running.pid");
     private Config _config;
     private int? _statePort;
     private int? _statePort2;
@@ -101,6 +102,8 @@ public sealed class AppManager
         Logging.SaveLog($"{Global.AppName} start up | {Utils.GetRuntimeInfo()}");
         Logging.LoggingEnabled(_config.GuiItem.EnableLog);
 
+        MarkAppStarted();
+
         //First determine the port value
         _ = StatePort;
         _ = StatePort2;
@@ -122,6 +125,7 @@ public sealed class AppManager
 
     public async Task AppExitAsync(bool needShutdown)
     {
+        var cleanExit = false;
         try
         {
             Logging.SaveLog("AppExitAsync Begin");
@@ -139,10 +143,15 @@ public sealed class AppManager
             StatisticsManager.Instance.Close();
 
             Logging.SaveLog("AppExitAsync End");
+            cleanExit = true;
         }
         catch { }
         finally
         {
+            if (cleanExit)
+            {
+                MarkAppStopped();
+            }
             if (needShutdown)
             {
                 Shutdown(false);
@@ -162,6 +171,101 @@ public sealed class AppManager
     }
 
     #endregion App
+
+    #region Running Marker
+
+    private void MarkAppStarted()
+    {
+        try
+        {
+            if (IsPreviousRunUnclean())
+            {
+                Logging.SaveLog("AppManager: the previous run ended uncleanly, recovering");
+                if (Utils.IsWindows())
+                {
+                    ProxySettingWindows.UnsetProxy();
+                }
+                KillOrphanedCores();
+            }
+            File.WriteAllText(_runningMarkerFile, Environment.ProcessId.ToString());
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog("AppManager.MarkAppStarted", ex);
+        }
+    }
+
+    private void MarkAppStopped()
+    {
+        try
+        {
+            if (File.ReadAllText(_runningMarkerFile).Trim() == Environment.ProcessId.ToString())
+            {
+                File.Delete(_runningMarkerFile);
+            }
+        }
+        catch { }
+    }
+
+    private bool IsPreviousRunUnclean()
+    {
+        string text;
+        try
+        {
+            text = File.ReadAllText(_runningMarkerFile).Trim();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            return false;
+        }
+        if (!int.TryParse(text, out var pid) || pid == Environment.ProcessId)
+        {
+            return true;
+        }
+        try
+        {
+            using var process = Process.GetProcessById(pid);
+            var path = OperatingSystem.IsWindows() ? ProcUtils.WindowsProgramOf(pid) : process.MainModule?.FileName;
+            return path == null
+                || !path.Equals(Utils.GetExePath(), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
+        {
+            return true;
+        }
+    }
+
+    private static void KillOrphanedCores()
+    {
+        var binPath = Path.Combine(Utils.StartupPath(), "bin");
+        if (!Directory.Exists(binPath))
+        {
+            return;
+        }
+        foreach (var process in Process.GetProcesses())
+        {
+            try
+            {
+                var path = OperatingSystem.IsWindows() ? ProcUtils.WindowsProgramOf(process.Id) : process.MainModule?.FileName;
+                if (path != null
+                    && path.StartsWith(binPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                {
+                    Logging.SaveLog($"AppManager: killing an orphaned core process, pid={process.Id}");
+                    process.Kill(entireProcessTree: true);
+                    process.WaitForExit(2000);
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
+            {
+            }
+            finally
+            {
+                process.Dispose();
+            }
+        }
+    }
+
+    #endregion Running Marker
 
     #region Config
 

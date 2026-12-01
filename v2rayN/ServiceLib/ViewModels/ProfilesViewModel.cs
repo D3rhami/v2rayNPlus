@@ -21,6 +21,7 @@ public partial class ProfilesViewModel : MyReactiveObject
     private string? _pendingSelectIndexId;
     private const int HideBatchSize = 10;
     private readonly List<string> _pendingHideIds = new();
+    private Dictionary<string, ProfileItemModel>? _profileItemCache;
     private bool _hideUnavailable;
     private bool _suppressAutoSelect;
     private bool _suppressAutoSelectOnce;
@@ -250,9 +251,14 @@ public partial class ProfilesViewModel : MyReactiveObject
             {
                 return;
             }
+            var activeRemoved = removeIds.Contains(_config.IndexId);
             await ConfigHandler.RemoveServers(_config, lstRemove);
             await RefreshServers();
             NoticeManager.Instance.SendMessageEx(string.Format(ResUI.SpKeepOkRemovedTip, lstRemove.Count));
+            if (activeRemoved)
+            {
+                Reload();
+            }
         });
         ToggleHideUnavailableCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -370,7 +376,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             NoticeManager.Instance.Enqueue(result.Delay);
             return;
         }
-        var item = ProfileItems.FirstOrDefault(it => it.IndexId == result.IndexId);
+        var item = FindProfileItemById(result.IndexId);
         if (item == null)
         {
             return;
@@ -436,6 +442,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             return;
         }
         ProfileItems.ReplaceRange(remaining);
+        InvalidateProfileItemCache();
     }
 
     private static string GetUnblockWord(int status)
@@ -451,6 +458,33 @@ public partial class ProfilesViewModel : MyReactiveObject
         };
     }
 
+    private ProfileItemModel? FindProfileItemById(string? indexId)
+    {
+        if (indexId.IsNullOrEmpty())
+        {
+            return null;
+        }
+        var cache = _profileItemCache;
+        if (cache == null || cache.Count != ProfileItems.Count)
+        {
+            cache = new Dictionary<string, ProfileItemModel>(ProfileItems.Count);
+            foreach (var it in ProfileItems)
+            {
+                if (!it.IndexId.IsNullOrEmpty())
+                {
+                    cache.TryAdd(it.IndexId, it);
+                }
+            }
+            _profileItemCache = cache;
+        }
+        return cache.TryGetValue(indexId, out var item) ? item : null;
+    }
+
+    private void InvalidateProfileItemCache()
+    {
+        _profileItemCache = null;
+    }
+
     public async Task UpdateStatistics(ServerSpeedItem update)
     {
         if (!_config.GuiItem.EnableStatistics
@@ -461,15 +495,31 @@ public partial class ProfilesViewModel : MyReactiveObject
 
         try
         {
-            var item = ProfileItems.FirstOrDefault(it => it.IndexId == update.IndexId);
+            var item = FindProfileItemById(update.IndexId);
             if (item != null)
             {
-                item.TodayDown = $"{Utils.HumanFy(update.ProxyDown)}/s";
-                item.TodayUp = $"{Utils.HumanFy(update.ProxyUp)}/s";
+                var todayDown = $"{Utils.HumanFy(update.ProxyDown)}/s";
+                if (item.TodayDown != todayDown)
+                {
+                    item.TodayDown = todayDown;
+                }
+                var todayUp = $"{Utils.HumanFy(update.ProxyUp)}/s";
+                if (item.TodayUp != todayUp)
+                {
+                    item.TodayUp = todayUp;
+                }
                 if ((update.ProxyUp + update.ProxyDown) > 0)
                 {
-                    item.TotalDown = Utils.HumanFy(update.TotalDown);
-                    item.TotalUp = Utils.HumanFy(update.TotalUp);
+                    var totalDown = Utils.HumanFy(update.TotalDown);
+                    if (item.TotalDown != totalDown)
+                    {
+                        item.TotalDown = totalDown;
+                    }
+                    var totalUp = Utils.HumanFy(update.TotalUp);
+                    if (item.TotalUp != totalUp)
+                    {
+                        item.TotalUp = totalUp;
+                    }
                 }
             }
         }
@@ -511,6 +561,7 @@ public partial class ProfilesViewModel : MyReactiveObject
             if (ProfileItems.Any(t => t.Delay < 0))
             {
                 ProfileItems.ReplaceRange(ProfileItems.Where(t => t.Delay >= 0).ToList());
+                InvalidateProfileItemCache();
             }
         }
         else
@@ -536,6 +587,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         _suppressAutoSelectOnce = false;
 
         ProfileItems.ReplaceRange(lstModel ?? []);
+        InvalidateProfileItemCache();
         if (lstModel?.Count > 0)
         {
             ProfileItemModel? selected = null;
@@ -757,6 +809,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         if (lstSelected.Count == ProfileItems.Count)
         {
             ProfileItems.Clear();
+            InvalidateProfileItemCache();
         }
         await RefreshServers();
         if (exists)
@@ -809,6 +862,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         }
         if (SelectedProfile.IndexId == Global.NoneNodeId)
         {
+            ClearSelection();
             await ReleaseActiveServer();
             return;
         }

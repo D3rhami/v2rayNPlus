@@ -46,5 +46,5 @@ jobs:
         tag: ${{ inputs.release_tag }}
         release_name: v2rayNPlus v${{ inputs.release_tag }}
         body: "."
-        prerelease: true
+        prerelease: false
         overwrite: true

@@ -54,7 +54,7 @@ public static class ProcUtils
             {
                 UseShellExecute = true,
                 Arguments = Global.RebootAs,
-                WorkingDirectory = Utils.StartupPath(),
+                WorkingDirectory = Path.GetDirectoryName(Utils.GetExePath()) ?? Utils.StartupPath(),
                 FileName = Utils.GetExePath().AppendQuotes(),
                 Verb = blAdmin ? "runas" : null,
             };

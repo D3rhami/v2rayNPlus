@@ -18,6 +18,7 @@
         <materialDesign:ColorZone
             Height="auto"
             Margin="{StaticResource Margin4}"
+            Background="{DynamicResource MaterialDesignCardBackground}"
             Mode="Standard">
             <DockPanel>
                 <StackPanel

@@ -188,8 +188,19 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             }
 
             var gitHubReleases = JsonUtils.Deserialize<List<GitHubRelease>>(result);
-            var gitHubRelease = preRelease ? gitHubReleases?.First() : gitHubReleases?.First(r => r.Prerelease == false);
-            tagName = gitHubRelease?.TagName;
+            if (gitHubReleases is not { Count: > 0 })
+            {
+                Logging.SaveLog($"{_tag}: no releases published at {url}");
+                return new UpdateResult(false, ResUI.SpUpdateNoRelease);
+            }
+
+            var gitHubRelease = preRelease ? gitHubReleases.First() : gitHubReleases.FirstOrDefault(r => r.Prerelease == false);
+            if (gitHubRelease == null || gitHubRelease.TagName.IsNullOrEmpty())
+            {
+                Logging.SaveLog($"{_tag}: no release version found at {url}");
+                return new UpdateResult(false, ResUI.SpUpdateNoRelease);
+            }
+            tagName = gitHubRelease.TagName;
             //var body = gitHubRelease?.Body;
 
             if (coreInfo?.LockedMaxVersion != null)
@@ -214,14 +225,25 @@ public partial class UpdateService(DownloadService downloadService, Config confi
         {
             var url = Path.Combine(coreInfo.Url, "latest");
             var lastUrl = await downloadService.UrlRedirectAsync(url, cancellationToken);
-            if (lastUrl == null)
+            if (lastUrl.IsNullOrEmpty())
             {
                 return new UpdateResult(false, "");
             }
+            if (!lastUrl.Contains("/tag/"))
+            {
+                Logging.SaveLog($"{_tag}: no releases published at {url}");
+                return new UpdateResult(false, ResUI.SpUpdateNoRelease);
+            }
 
-            tagName = lastUrl?.Split("/tag/").LastOrDefault();
+            tagName = lastUrl.Split("/tag/").Last();
         }
-        return new UpdateResult(true, new SemanticVersion(tagName));
+        var parsedVersion = new SemanticVersion(tagName);
+        if (tagName.IsNullOrEmpty() || parsedVersion.Equals(new SemanticVersion(0, 0, 0)))
+        {
+            Logging.SaveLog($"{_tag}: no usable release version for {type}, tag: {tagName}");
+            return new UpdateResult(false, "");
+        }
+        return new UpdateResult(true, parsedVersion);
     }
 
     [GeneratedRegex(@"v?(?<version>\d+\.\d+\.\d+(?:-[0-9a-zA-Z.-]+)?(?:\+[0-9a-zA-Z.-]+)?)", RegexOptions.IgnoreCase)]
@@ -332,7 +354,13 @@ public partial class UpdateService(DownloadService downloadService, Config confi
                     throw new ArgumentException("Type");
             }
 
-            if (curVersion >= version && !version.Equals(new SemanticVersion(0, 0, 0)))
+            if (version.Equals(new SemanticVersion(0, 0, 0)))
+            {
+                Logging.SaveLog($"{_tag}: remote version of {type} could not be read, update check skipped");
+                return new UpdateResult(false, "");
+            }
+
+            if (curVersion >= version)
             {
                 return new UpdateResult(false, message);
             }

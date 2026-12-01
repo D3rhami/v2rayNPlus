@@ -65,7 +65,10 @@ jobs:
         release_name: v2rayNPlus v${{ inputs.release_tag }}
         body: "."
         file_glob: true
-        prerelease: true
+        # PattN: a regular (non-prerelease) release so the app's default update check,
+        # which resolves /releases/latest, finds it: GitHub excludes prereleases there,
+        # and with none, the updater parses the /releases redirect as version "0.0.0".
+        prerelease: false
         overwrite: true
 
     - name: Upload release signatures
@@ -76,5 +79,5 @@ jobs:
         release_name: v2rayNPlus v${{ inputs.release_tag }}
         body: "."
         file_glob: true
-        prerelease: true
+        prerelease: false
         overwrite: true

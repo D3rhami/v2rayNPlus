@@ -14,10 +14,18 @@
                     SecondaryColor="Lime" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="BgBase" Color="#16181D" />
+            <SolidColorBrush x:Key="BgSurface" Color="#1A1D23" />
+            <SolidColorBrush x:Key="BgRaised" Color="#23262B" />
+            <SolidColorBrush x:Key="BorderSubtle" Color="#3A3F45" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#E4E4E4" />
+            <SolidColorBrush x:Key="TextMuted" Color="#B8BFC8" />
+            <SolidColorBrush x:Key="AccentRow" Color="#1F3A5F" />
+            <SolidColorBrush x:Key="LineSubtle" Color="#3A3A3A" />
             <Style TargetType="ToolTip">
-                <Setter Property="Background" Value="#1A1D23" />
-                <Setter Property="Foreground" Value="#E4E4E4" />
-                <Setter Property="BorderBrush" Value="#3A3A3A" />
+                <Setter Property="Background" Value="{DynamicResource BgSurface}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource LineSubtle}" />
                 <Setter Property="MaxWidth" Value="380" />
                 <Setter Property="TextBlock.TextWrapping" Value="Wrap" />
                 <Setter Property="Padding" Value="8,5" />

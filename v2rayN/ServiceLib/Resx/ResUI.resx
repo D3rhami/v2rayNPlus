@@ -771,6 +771,9 @@
   <data name="SpNoProfilesWithoutOk" xml:space="preserve">
     <value>Bunny: no profiles without at least one OK found</value>
   </data>
+  <data name="SpUpdateNoRelease" xml:space="preserve">
+    <value>No release published for this repository yet</value>
+  </data>
   <data name="SpKeepOkRemoveConfirm" xml:space="preserve">
     <value>This will remove {0} profiles without at least one OK among YouTube / Netflix / Gemini / ChatGPT from the current group. Continue?</value>
   </data>

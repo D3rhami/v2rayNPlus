@@ -15,6 +15,20 @@ public partial class StatusBarView
         menuExit.Click += menuExit_Click;
         txtRunningServerDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
         txtRunningInfoDisplay.PreviewMouseDown += txtRunningInfoDisplay_MouseDoubleClick;
+        togSysProxy.Checked += (_, _) =>
+        {
+            if (!_syncingSysProxy)
+            {
+                ViewModel.SystemProxySelected = (int)ESysProxyType.ForcedChange;
+            }
+        };
+        togSysProxy.Unchecked += (_, _) =>
+        {
+            if (!_syncingSysProxy)
+            {
+                ViewModel.SystemProxySelected = (int)ESysProxyType.ForcedClear;
+            }
+        };
 
         this.WhenActivated(disposables =>
         {
@@ -58,20 +72,6 @@ public partial class StatusBarView
             this.OneWayBind(ViewModel, vm => vm.SpeedDirectDisplay, v => v.txtSpeedDirectDisplay.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.EnableTun, v => v.togEnableTun.IsChecked).DisposeWith(disposables);
 
-            togSysProxy.Checked += (_, _) =>
-            {
-                if (!_syncingSysProxy)
-                {
-                    ViewModel.SystemProxySelected = (int)ESysProxyType.ForcedChange;
-                }
-            };
-            togSysProxy.Unchecked += (_, _) =>
-            {
-                if (!_syncingSysProxy)
-                {
-                    ViewModel.SystemProxySelected = (int)ESysProxyType.ForcedClear;
-                }
-            };
             this.WhenAnyValue(x => x.ViewModel.SystemProxySelected)
                 .Subscribe(i =>
                 {
@@ -97,9 +97,9 @@ public partial class StatusBarView
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
-            ViewModel.DispatcherRefreshIconInteraction.RegisterHandler(interaction =>
+            ViewModel.DispatcherRefreshIconInteraction.RegisterHandler(async interaction =>
             {
-                Application.Current?.Dispatcher.Invoke(async () => await RefreshIcon(), DispatcherPriority.Normal);
+                await Application.Current?.Dispatcher.InvokeAsync(() => RefreshIcon()).Task.Unwrap();
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
         });
@@ -121,6 +121,10 @@ public partial class StatusBarView
 
     private void txtRunningInfoDisplay_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
+        if (e.ClickCount < 2)
+        {
+            return;
+        }
         ViewModel?.TestServerAvailability();
     }
 }

@@ -10,6 +10,7 @@ public class ProfileExManager
     private readonly ConcurrentQueue<string> _queIndexIds = new();
     private readonly ConcurrentQueue<string> _queUnblockIds = new();
     private readonly Lock _profileExLock = new();
+    private readonly SemaphoreSlim _saveGate = new(1, 1);
     private int _maxSort;
     public static ProfileExManager Instance => _instance.Value;
     private static readonly string _tag = "ProfileExHandler";
@@ -178,7 +179,15 @@ public class ProfileExManager
 
     public async Task ClearAll()
     {
-        await SQLiteHelper.Instance.ExecuteAsync($"delete from ProfileExItem ");
+        await _saveGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await SQLiteHelper.Instance.ExecuteAsync($"delete from ProfileExItem ");
+        }
+        finally
+        {
+            _saveGate.Release();
+        }
         lock (_profileExLock)
         {
             _dicProfileEx = new();
@@ -188,7 +197,15 @@ public class ProfileExManager
 
     public async Task ClearAllUnblock()
     {
-        await SQLiteHelper.Instance.ExecuteAsync($"delete from UnblockItem ");
+        await _saveGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            await SQLiteHelper.Instance.ExecuteAsync($"delete from UnblockItem ");
+        }
+        finally
+        {
+            _saveGate.Release();
+        }
         lock (_profileExLock)
         {
             _dicUnblock = new();
@@ -197,6 +214,7 @@ public class ProfileExManager
 
     public async Task SaveTo()
     {
+        await _saveGate.WaitAsync().ConfigureAwait(false);
         try
         {
             await SaveQueueIndexIds();
@@ -205,6 +223,10 @@ public class ProfileExManager
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+        }
+        finally
+        {
+            _saveGate.Release();
         }
     }
 

@@ -19,142 +19,90 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter" />
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
         <conv:UnblockStatusColorConverter x:Key="UnblockStatusColorConverter" />
+        <Style
+            x:Key="GroupChipItem"
+            BasedOn="{StaticResource MyChipListBoxItem}"
+            TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="-2,1" />
+        </Style>
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="False">
-                <StackPanel
+            <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="True">
+                <Border
                     VerticalAlignment="Center"
-                    DockPanel.Dock="Right">
-                    <Button
-                        x:Name="btnRemoveUnavailable"
-                        Margin="0"
-                        Height="22"
-                        HorizontalAlignment="Stretch"
-                        Background="#23262b"
-                        BorderBrush="#3a3f45"
-                        BorderThickness="1,1,1,0"
-                        Foreground="#b8bfc8"
-                        Padding="6,1"
-                        Content="{x:Static resx:ResUI.SpRemoveUnavailable}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        materialDesign:ButtonAssist.CornerRadius="8,8,0,0"
-                        ToolTip="{x:Static resx:ResUI.SpRemoveUnavailableTip}" />
-                    <Button
-                        x:Name="btnRemoveDuplicates"
-                        Margin="0"
-                        Height="22"
-                        HorizontalAlignment="Stretch"
-                        Background="#23262b"
-                        BorderBrush="#3a3f45"
-                        BorderThickness="0,0,1,0"
-                        Foreground="#b8bfc8"
-                        Padding="6,1"
-                        Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}" />
-                    <Button
-                        x:Name="btnKeepOk"
-                        Margin="0"
-                        Height="22"
-                        HorizontalAlignment="Stretch"
-                        Background="#23262b"
-                        BorderBrush="#3a3f45"
-                        BorderThickness="0,0,1,1"
-                        Foreground="#b8bfc8"
-                        Padding="6,1"
-                        Content="{x:Static resx:ResUI.SpKeepOnlyOk}"
-                        FontSize="{DynamicResource StdFontSize}"
-                        materialDesign:ButtonAssist.CornerRadius="0,0,8,8"
-                        ToolTip="{x:Static resx:ResUI.SpKeepOnlyOkTip}" />
-                </StackPanel>
+                    DockPanel.Dock="Right"
+                    Background="#23262B"
+                    BorderBrush="#3A3F45"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    SnapsToDevicePixels="True">
+                    <StackPanel>
+                        <Button
+                            x:Name="btnRemoveUnavailable"
+                            Height="20"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderBrush="#3A3F45"
+                            BorderThickness="0,0,0,1"
+                            Foreground="#B8BFC8"
+                            Padding="8,0"
+                            Content="{x:Static resx:ResUI.SpRemoveUnavailable}"
+                            FontSize="{DynamicResource StdFontSize}"
+                            materialDesign:ButtonAssist.CornerRadius="5,5,0,0"
+                            ToolTip="{x:Static resx:ResUI.SpRemoveUnavailableTip}" />
+                        <Button
+                            x:Name="btnRemoveDuplicates"
+                            Height="20"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderBrush="#3A3F45"
+                            BorderThickness="0,0,0,1"
+                            Foreground="#B8BFC8"
+                            Padding="8,0"
+                            Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
+                            FontSize="{DynamicResource StdFontSize}"
+                            materialDesign:ButtonAssist.CornerRadius="0"
+                            ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}" />
+                        <Button
+                            x:Name="btnKeepOk"
+                            Height="20"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderBrush="#3A3F45"
+                            BorderThickness="0"
+                            Foreground="#B8BFC8"
+                            Padding="8,0"
+                            Content="{x:Static resx:ResUI.SpKeepOnlyOk}"
+                            FontSize="{DynamicResource StdFontSize}"
+                            materialDesign:ButtonAssist.CornerRadius="0,0,5,5"
+                            ToolTip="{x:Static resx:ResUI.SpKeepOnlyOkTip}" />
+                    </StackPanel>
+                </Border>
                 <CheckBox
                     x:Name="togHideUnavailable"
                     Margin="{StaticResource MarginLeftRight8}"
                     VerticalAlignment="Center"
                     DockPanel.Dock="Right"
                     Content="{x:Static resx:ResUI.SpHideUnavailable}" />
-                <WrapPanel Margin="{StaticResource Margin4}">
-                <ListBox
-                    x:Name="lstGroup"
-                    MaxHeight="200"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
-                    FontSize="{DynamicResource StdFontSize}"
-                    ItemContainerStyle="{StaticResource MyChipListBoxItem}"
-                    Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Remarks}" />
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-
                 <Button
-                    x:Name="btnEditSub"
+                    x:Name="btnSpeedtestStop"
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
                     Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuSubEdit}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
-                </Button>
-                <Button
-                    x:Name="btnAddSub"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuSubAdd}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
-                </Button>
-
-                <TextBox
-                    x:Name="txtServerFilter"
-                    Width="200"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalContentAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
-                    materialDesign:TextFieldAssist.HasClearButton="True"
-                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
-
-                <Button
-                    x:Name="btnAutofitColumnWidth"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
-                </Button>
-
-                <Button
-                    x:Name="btnFastRealPing"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
-                </Button>
-                <Button
-                    x:Name="menuMixedTestServer"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
+                    ToolTip="{x:Static resx:ResUI.SpStopTests}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" Foreground="#E57373" />
                 </Button>
                 <Button
                     x:Name="btnUnblockTest"
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
                     Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                     ToolTipService.InitialShowDelay="0"
                     ToolTipService.ShowDuration="20000">
@@ -164,15 +112,105 @@
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
                 </Button>
                 <Button
-                    x:Name="btnSpeedtestStop"
+                    x:Name="menuMixedTestServer"
                     Width="30"
                     Height="30"
                     Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
                     Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.SpStopTests}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" />
+                    ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
                 </Button>
-            </WrapPanel>
+                <Button
+                    x:Name="btnFastRealPing"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                </Button>
+                <Button
+                    x:Name="btnAutofitColumnWidth"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
+                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
+                </Button>
+                <TextBox
+                    x:Name="txtServerFilter"
+                    Width="200"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center"
+                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
+                    materialDesign:TextFieldAssist.HasClearButton="True"
+                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                    Style="{StaticResource DefTextBox}"
+                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer
+                        Grid.Column="0"
+                        MaxHeight="58"
+                        VerticalAlignment="Center"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+                        <ListBox
+                            x:Name="lstGroup"
+                            MaxHeight="200"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
+                            FontSize="{DynamicResource StdFontSize}"
+                            ItemContainerStyle="{StaticResource GroupChipItem}"
+                            Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Remarks}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </ScrollViewer>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button
+                            x:Name="btnEditSub"
+                            Width="30"
+                            Height="30"
+                            Margin="{StaticResource MarginLeftRight4}"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
+                            Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                            ToolTip="{x:Static resx:ResUI.menuSubEdit}">
+                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
+                        </Button>
+                        <Button
+                            x:Name="btnAddSub"
+                            Width="30"
+                            Height="30"
+                            Margin="{StaticResource MarginLeftRight4}"
+                            AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
+                            Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                            ToolTip="{x:Static resx:ResUI.menuSubAdd}">
+                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
             </DockPanel>
             <DataGrid
                 x:Name="lstProfiles"

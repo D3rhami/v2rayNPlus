@@ -6850,6 +6850,11 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpNoProfilesWithoutOk", resourceCulture);
             }
         }
+        public static string SpUpdateNoRelease {
+            get {
+                return ResourceManager.GetString("SpUpdateNoRelease", resourceCulture);
+            }
+        }
         public static string SpKeepOkRemoveConfirm {
             get {
                 return ResourceManager.GetString("SpKeepOkRemoveConfirm", resourceCulture);

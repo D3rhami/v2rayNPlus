@@ -357,6 +357,23 @@ public partial class CoreConfigV2rayService
         if (!useDirectDns)
         {
             dnsItem.servers.AddRange(JsonUtils.SerializeToArray(remoteDNSAddress));
+            if (remoteDNSAddress.Any(dns => Utils.ParseUrl(dns).scheme.StartsWith("https", StringComparison.OrdinalIgnoreCase)
+                || Utils.ParseUrl(dns).scheme.StartsWith("h2c", StringComparison.OrdinalIgnoreCase)))
+            {
+                foreach (var dns in directDNSAddress)
+                {
+                    var (domain, scheme, _, _) = Utils.ParseUrl(dns);
+                    if (domain == "localhost"
+                        || (scheme.IsNotEmpty() && !scheme.StartsWith("udp", StringComparison.OrdinalIgnoreCase)))
+                    {
+                        continue;
+                    }
+                    var dnsServer = CreateDnsServer(dns, []);
+                    dnsServer.tag = $"{Global.DirectDnsTag}-{directDnsTagIndex++}";
+                    dnsServer.skipFallback = false;
+                    dnsItem.servers.Add(JsonUtils.SerializeToNode(dnsServer));
+                }
+            }
         }
         else
         {
