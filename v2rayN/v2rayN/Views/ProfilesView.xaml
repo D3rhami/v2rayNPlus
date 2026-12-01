@@ -163,13 +163,13 @@
                     </Grid.ColumnDefinitions>
                     <ScrollViewer
                         Grid.Column="0"
-                        MaxHeight="58"
+                        x:Name="grpScroller"
                         VerticalAlignment="Center"
-                        HorizontalScrollBarVisibility="Disabled"
-                        VerticalScrollBarVisibility="Auto">
+                        HorizontalScrollBarVisibility="Auto"
+                        VerticalScrollBarVisibility="Disabled"
+                        Padding="0,0,2,0">
                         <ListBox
                             x:Name="lstGroup"
-                            MaxHeight="200"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                             ScrollViewer.VerticalScrollBarVisibility="Disabled"
                             AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
@@ -178,7 +178,7 @@
                             Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel />
+                                    <StackPanel Orientation="Horizontal" />
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>

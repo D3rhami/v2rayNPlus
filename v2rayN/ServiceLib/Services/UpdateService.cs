@@ -164,6 +164,10 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             {
                 return result;
             }
+            if (type == ECoreType.v2rayN && result.Version <= new SemanticVersion(Utils.GetVersionInfo()))
+            {
+                return new UpdateResult(false, string.Format(ResUI.IsLatestN, Global.AppName, Utils.GetVersionInfo()));
+            }
             return await ParseDownloadUrl(type, result, cancellationToken);
         }
         catch (Exception ex)

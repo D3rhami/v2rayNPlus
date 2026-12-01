@@ -15,10 +15,10 @@ public partial class ProfilesView
     public ProfilesView()
     {
         InitializeComponent();
-        lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
 
         _config = AppManager.Instance.Config;
 
+        grpScroller.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
         txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
         lstProfiles.PreviewKeyDown += LstProfiles_PreviewKeyDown;
@@ -414,6 +414,16 @@ public partial class ProfilesView
         {
             ViewModel?.RefreshServers();
         }
+    }
+
+    private void GrpScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (grpScroller.ScrollableWidth <= 0)
+        {
+            return;
+        }
+        grpScroller.ScrollToHorizontalOffset(grpScroller.HorizontalOffset - e.Delta);
+        e.Handled = true;
     }
 
     #endregion Event
