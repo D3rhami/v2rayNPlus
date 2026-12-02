@@ -267,11 +267,6 @@
                                     x:Name="menuOpenTheFileLocation"
                                     Height="{StaticResource MenuItemHeight}"
                                     Header="{x:Static resx:ResUI.menuOpenTheFileLocation}" />
-                                <Separator Margin="-40,5" />
-                                <MenuItem
-                                    x:Name="menuCheckUpdate2"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuCheckUpdate}" />
                             </MenuItem>
                         </Menu>
                         <Separator Margin="2,8" ToolBar.OverflowMode="Never" />

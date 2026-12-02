@@ -2522,10 +2522,6 @@ public static class ConfigHandler
     /// <returns>0 if successful, -1 if failed</returns>
     public static async Task<int> AddSubItem(Config config, SubItem subItem)
     {
-        if (subItem.Id == Global.PsiphonSubId)
-        {
-            return 0;
-        }
         var item = await AppManager.Instance.GetSubItem(subItem.Id);
         if (item is null)
         {
@@ -2617,10 +2613,6 @@ public static class ConfigHandler
     /// <returns>0 if successful</returns>
     public static async Task<int> DeleteSubItem(Config config, string id)
     {
-        if (id == Global.PsiphonSubId)
-        {
-            return 0;
-        }
         var item = await AppManager.Instance.GetSubItem(id);
         if (item is null)
         {

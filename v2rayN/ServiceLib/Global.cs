@@ -4,7 +4,6 @@ public class Global
 {
     public const string AppName = "v2rayNPlus";
     public const string NoneNodeId = "__none__";
-    public const string PsiphonSubId = "__psiphon__";
     public const string GithubUrl = "https://github.com";
     public const string GithubApiUrl = "https://api.github.com/repos";
     public const string GeoUrl = "https://github.com/Chocolate4U/Iran-v2ray-rules/releases/latest/download/{0}.dat";

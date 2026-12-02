@@ -6835,21 +6835,6 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpNoneNode", resourceCulture);
             }
         }
-        public static string SpPsiphonGroup {
-            get {
-                return ResourceManager.GetString("SpPsiphonGroup", resourceCulture);
-            }
-        }
-        public static string SpPsiphonAuto {
-            get {
-                return ResourceManager.GetString("SpPsiphonAuto", resourceCulture);
-            }
-        }
-        public static string SpPsiphonRegion {
-            get {
-                return ResourceManager.GetString("SpPsiphonRegion", resourceCulture);
-            }
-        }
         public static string SpNoActiveNode {
             get {
                 return ResourceManager.GetString("SpNoActiveNode", resourceCulture);

@@ -298,15 +298,6 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(bl => BlNewUpdate = bl);
 
-        AppEvents.PsiphonGroupChanged
-            .AsObservable()
-            .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .SubscribeAsync(async _ =>
-            {
-                await RefreshSubscriptions();
-                await RefreshServersDispatcherAsync();
-            }, ex => Logging.SaveLog("MainWindowViewModel.PsiphonGroupChanged", ex));
-
         #endregion AppEvents
 
         ProfilesViewModel.RefreshServersRequested

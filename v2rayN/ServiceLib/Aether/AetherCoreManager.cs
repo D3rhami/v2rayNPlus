@@ -166,7 +166,6 @@ public sealed class AetherCoreHost
         if (PsiphonServerList.Remember(config.AetherItem, regions))
         {
             _ = ConfigHandler.SaveConfig(config);
-            PsiphonGroupHandler.SyncInBackground(config);
         }
     }
 }

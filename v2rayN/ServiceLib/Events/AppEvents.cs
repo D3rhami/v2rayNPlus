@@ -4,7 +4,6 @@ public static class AppEvents
 {
     public static readonly EventChannel<RxVoid> AddServerViaClipboardRequested = new();
     public static readonly EventChannel<RxVoid> UnblockTestCurrentGroupRequested = new();
-    public static readonly EventChannel<RxVoid> PsiphonGroupChanged = new();
     public static readonly EventChannel<bool> HasUpdateNotified = new();
 
     public static readonly EventChannel<ServerSpeedItem> DispatcherStatisticsRequested = new();

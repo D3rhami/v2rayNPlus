@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace ServiceLib.Aether;
 
 /// <summary>
@@ -73,50 +71,4 @@ public static class AetherLabels
 
     public static IReadOnlyList<string> TorRelays =>
         [ResUI.TbAetherTorRelaysAuto, ResUI.TbAetherTorRelaysOnly, ResUI.TbAetherTorRelaysOff];
-
-    public static string RegionName(string code)
-    {
-        try
-        {
-            if (InParentheses(CultureInfo.GetCultureInfo("und-" + code).DisplayName) is { } named)
-            {
-                return named;
-            }
-        }
-        catch (ArgumentException)
-        {
-        }
-        try
-        {
-            var name = new RegionInfo(code).EnglishName;
-            return string.IsNullOrWhiteSpace(name) ? code : name;
-        }
-        catch (ArgumentException)
-        {
-            return code;
-        }
-    }
-
-    public static string? InParentheses(string? text)
-    {
-        var end = (text ?? string.Empty).TrimEnd().Length - 1;
-        if (end < 0 || text![end] is not (')' or '\uFF09'))
-        {
-            return null;
-        }
-        var depth = 0;
-        for (var i = end; i >= 0; i--)
-        {
-            if (text[i] is ')' or '\uFF09')
-            {
-                depth++;
-            }
-            else if (text[i] is '(' or '\uFF08' && --depth == 0)
-            {
-                var inner = text[(i + 1)..end].Trim();
-                return inner.Length > 0 ? inner : null;
-            }
-        }
-        return null;
-    }
 }

@@ -113,8 +113,6 @@ public sealed class AppManager
             await MigrateProfileExtra();
         }).Wait();
 
-        PsiphonGroupHandler.SyncInBackground(_config);
-
         return true;
     }
 
