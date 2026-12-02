@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>v2rayNPlus — download</title>
+    <meta name="description" content="v2rayNPlus is a free, open-source GUI VPN client for Windows, Linux and macOS, powered by the Xray, sing-box, mihomo and Aether cores. Download GPG-signed releases, verify them and read the changelog.">
+    <meta property="og:title" content="v2rayNPlus — download">
+    <meta property="og:description" content="Download GPG-signed releases of v2rayNPlus, the bilingual (EN/FA) VPN client for Windows, Linux and macOS powered by Xray, sing-box, mihomo and Aether.">
+    <meta property="og:image" content="assets/logo.png">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;500;700;800&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/i18n.js" defer></script>
+    <script src="assets/js/releases.js" defer></script>
+    <script src="assets/js/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#hero">Skip to content</a>
+    <header id="nav" class="nav">
+      <div class="nav-inner">
+        <img class="logo" src="assets/logo.png" alt="v2rayNPlus">
+        <span>v2rayNPlus</span>
+        <a href="#platforms" data-i18n="nav.download">Download</a>
+        <a href="#verify" data-i18n="nav.verify">Verify</a>
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#changelog" data-i18n="nav.changelog">Changelog</a>
+        <a href="https://github.com/D3rhami/v2rayNPlus" target="_blank" rel="noopener" data-i18n="nav.github">GitHub</a>
+        <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Toggle language (English / فارسی)" data-i18n="lang.toggle">FA</button>
+      </div>
+    </header>
+    <main>
+      <section id="hero" class="section">
+        <div class="hero">
+          <div class="hero-copy">
+            <h1>v2rayNPlus</h1>
+            <p class="hero-tagline" data-i18n="hero.tagline">A GUI client for Windows, Linux and macOS — powered by Xray, sing-box, mihomo and Aether, with full Persian support.</p>
+            <div class="badge-row">
+              <span class="chip"><span id="badge-version">0.0.1.02</span></span>
+              <span class="chip">GPG signed</span>
+              <span class="chip">GPL-3.0</span>
+            </div>
+          </div>
+          <div class="console">
+            <div class="console-bar">
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="dot"></span>
+              <span class="console-title" data-i18n="console.title">console</span>
+            </div>
+            <div class="console-log" id="console-log" dir="ltr">
+              <div>&gt; v2rayNPlus download console</div>
+            </div>
+            <div class="console-cta">
+              <a class="btn btn--primary" id="dl-recommended" href="https://github.com/D3rhami/v2rayNPlus/releases/latest" data-i18n="hero.cta.download">Download</a>
+              <a class="btn btn--ghost" href="https://github.com/D3rhami/v2rayNPlus/releases/latest" data-i18n="hero.cta.all">All releases</a>
+            </div>
+          </div>
+        </div>
+        <p class="hero-detected" data-i18n="hero.detected">The right build for your platform is picked automatically.</p>
+      </section>
+      <section id="platforms" class="section">
+        <h2 class="section-title" data-i18n="platforms.title">Downloads</h2>
+        <div id="platforms-root">
+          <div class="platform-grid">
+            <article class="platform platform--primary">
+              <h3>Windows</h3>
+              <span class="chip">recommended</span>
+              <p data-i18n="platforms.windows.desc">The full Windows client with the complete desktop UI (x64, x86 and arm64). Recommended for most users.</p>
+              <div class="asset-rows"></div>
+            </article>
+            <article class="platform">
+              <h3>Windows Desktop (Avalonia)</h3>
+              <p data-i18n="platforms.windowsDesktop.desc">The cross-platform Avalonia desktop UI, also packaged for Windows as a lighter alternative to the full client.</p>
+              <div class="asset-rows"></div>
+            </article>
+            <article class="platform">
+              <h3>Linux</h3>
+              <p data-i18n="platforms.linux.desc">Avalonia desktop build for Linux on x64, x86, arm64 and more, with .deb, .rpm and Arch packages.</p>
+              <div class="asset-rows"></div>
+            </article>
+            <article class="platform">
+              <h3>macOS</h3>
+              <p data-i18n="platforms.macos.desc">Avalonia desktop build for macOS on Intel and Apple Silicon Macs.</p>
+              <div class="asset-rows"></div>
+            </article>
+            <article class="platform">
+              <h3>WebAPI</h3>
+              <p data-i18n="platforms.webapi.desc">Headless build that exposes a Web API — manage the core and connections remotely from scripts or a browser, no desktop UI needed.</p>
+              <div class="asset-rows"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section id="verify" class="section">
+        <h2 class="section-title" data-i18n="verify.title">Verify your download</h2>
+        <div class="verify-steps">
+          <div class="step card">
+            <h3 data-i18n="verify.step1">Import the public key</h3>
+            <p><code dir="ltr">curl -L https://github.com/D3rhami/v2rayNPlus/releases/latest/download/v2rayNPlus-public-key.asc | gpg --import</code></p>
+            <button class="btn btn--ghost" type="button" data-copy="curl -L https://github.com/D3rhami/v2rayNPlus/releases/latest/download/v2rayNPlus-public-key.asc | gpg --import">Copy</button>
+          </div>
+          <div class="step card">
+            <h3 data-i18n="verify.step2">Verify the signature</h3>
+            <p><code dir="ltr">gpg --verify v2rayNPlus-windows-64.zip.sig v2rayNPlus-windows-64.zip</code></p>
+            <button class="btn btn--ghost" type="button" data-copy="gpg --verify v2rayNPlus-windows-64.zip.sig v2rayNPlus-windows-64.zip">Copy</button>
+          </div>
+          <div class="step card">
+            <h3 data-i18n="verify.fingerprint">Check the fingerprint</h3>
+            <pre dir="ltr">73C7 0E96 E49C D14A 7991
+F7D1 7FE9 07A8 F842 3682</pre>
+          </div>
+        </div>
+        <p><a href="https://github.com/D3rhami/v2rayNPlus/releases/latest/download/v2rayNPlus-public-key.asc" data-i18n="verify.key">Download the public signing key</a></p>
+      </section>
+      <section id="features" class="section">
+        <h2 class="section-title" data-i18n="features.title">Features</h2>
+        <div class="feature-grid">
+          <article class="feature">
+            <h3 data-i18n="features.bunny">Bunny test</h3>
+            <p data-i18n="features.bunny.desc">Beyond a simple ping: median latency with fast dead-node exit, plus YouTube, Netflix, Gemini and ChatGPT reachability probes through each config.</p>
+          </article>
+          <article class="feature">
+            <h3 data-i18n="features.traffic">Live traffic columns</h3>
+            <p data-i18n="features.traffic.desc">Real-time upload and download rates for every config, right in the server list.</p>
+          </article>
+          <article class="feature">
+            <h3 data-i18n="features.none">The (none) release node</h3>
+            <p data-i18n="features.none.desc">Clear the selection to stop the core and release the system proxy without closing the app.</p>
+          </article>
+          <article class="feature">
+            <h3 data-i18n="features.routing">Iran-ready routing</h3>
+            <p data-i18n="features.routing.desc">Chocolate4U geo sources and Iran routing presets by default, alongside full custom rules.</p>
+          </article>
+          <article class="feature">
+            <h3 data-i18n="features.fa">Full Persian UI</h3>
+            <p data-i18n="features.fa.desc">A complete right-to-left Persian translation, first-class alongside the other languages.</p>
+          </article>
+          <article class="feature">
+            <h3 data-i18n="features.aether">Aether core</h3>
+            <p data-i18n="features.aether.desc">The Aether core carried over from PattN, alongside Xray, sing-box and mihomo.</p>
+          </article>
+        </div>
+      </section>
+      <section id="changelog" class="section">
+        <h2 class="section-title" data-i18n="changelog.title">Changelog</h2>
+        <div id="releases-root"></div>
+        <p class="changelog-empty" data-i18n="changelog.empty" hidden>Release notes are not available right now.</p>
+      </section>
+    </main>
+    <footer id="footer">
+      <p data-i18n="footer.made">Built and maintained by D3rhami and contributors.</p>
+      <p data-i18n="footer.credits">Built on <a href="https://github.com/2dust/v2rayN" target="_blank" rel="noopener">v2rayN</a> by 2dust and <a href="https://github.com/patterniha/PattN" target="_blank" rel="noopener">PattN</a> by patterniha.</p>
+      <p data-i18n="footer.license">Released under the <a href="https://github.com/D3rhami/v2rayNPlus/blob/my-releases/LICENSE" target="_blank" rel="noopener">GPL-3.0</a> license.</p>
+      <small>© <span id="year">2026</span> v2rayNPlus</small>
+    </footer>
+    <div id="toast-root" role="status" aria-live="polite"></div>
+    <noscript>
+      <p>JavaScript is disabled: live release data (versions, sizes and asset links) is filled in by JavaScript. Every download link on this page works without it.</p>
+    </noscript>
+  </body>
+</html>
