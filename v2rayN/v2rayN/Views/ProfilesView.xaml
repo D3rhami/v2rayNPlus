@@ -28,6 +28,50 @@
     </UserControl.Resources>
     <Grid>
         <DockPanel>
+            <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="False">
+                <StackPanel
+                    x:Name="searchBoxPanel"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    Orientation="Horizontal"
+                    Visibility="Collapsed">
+                    <TextBox
+                        x:Name="txtServerFilter"
+                        Width="200"
+                        VerticalAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
+                        materialDesign:TextFieldAssist.HasClearButton="True"
+                        AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                        Style="{StaticResource DefTextBox}"
+                        ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
+                    <Button
+                        x:Name="btnSearchClose"
+                        Width="24"
+                        Height="24"
+                        Margin="4,0,0,0"
+                        VerticalAlignment="Center"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuClose}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        ToolTip="{x:Static resx:ResUI.menuClose}">
+                        <materialDesign:PackIcon Width="16" Height="16" VerticalAlignment="Center" Kind="Close" />
+                    </Button>
+                </StackPanel>
+                <Button
+                    x:Name="btnSearchToggle"
+                    Width="30"
+                    Height="30"
+                    Margin="{StaticResource MarginLeftRight4}"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}">
+                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Magnify" />
+                </Button>
+            </DockPanel>
             <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="True">
                 <Border
                     VerticalAlignment="Center"
@@ -96,66 +140,69 @@
                     ToolTip="{x:Static resx:ResUI.SpStopTests}">
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" Foreground="#E57373" />
                 </Button>
-                <Button
-                    x:Name="btnUnblockTest"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTipService.InitialShowDelay="0"
-                    ToolTipService.ShowDuration="20000">
-                    <Button.ToolTip>
-                        <TextBlock Text="{x:Static resx:ResUI.SpBunnyTestTableTip}" TextWrapping="Wrap" MaxWidth="380" />
-                    </Button.ToolTip>
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
-                </Button>
-                <Button
-                    x:Name="menuMixedTestServer"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
-                </Button>
-                <Button
-                    x:Name="btnFastRealPing"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
-                </Button>
-                <Button
-                    x:Name="btnAutofitColumnWidth"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
-                </Button>
-                <TextBox
-                    x:Name="txtServerFilter"
-                    Width="200"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    VerticalContentAlignment="Center"
-                    materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
-                    materialDesign:TextFieldAssist.HasClearButton="True"
-                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
-                    Style="{StaticResource DefTextBox}"
-                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
+                <Grid VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        x:Name="menuMixedTestServer"
+                        Width="30"
+                        Height="30"
+                        Margin="4,0,4,1"
+                        VerticalAlignment="Center"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
+                    </Button>
+                    <Button
+                        x:Name="btnUnblockTest"
+                        Width="30"
+                        Height="30"
+                        Margin="4,0,4,1"
+                        VerticalAlignment="Center"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTipService.InitialShowDelay="0"
+                        ToolTipService.ShowDuration="20000">
+                        <Button.ToolTip>
+                            <TextBlock Text="{x:Static resx:ResUI.SpBunnyTestTableTip}" TextWrapping="Wrap" MaxWidth="380" />
+                        </Button.ToolTip>
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
+                    </Button>
+                    <Button
+                        x:Name="btnFastRealPing"
+                        Width="30"
+                        Height="30"
+                        Margin="4,1,4,0"
+                        VerticalAlignment="Center"
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                    </Button>
+                    <Button
+                        x:Name="btnAutofitColumnWidth"
+                        Width="30"
+                        Height="30"
+                        Margin="4,1,4,0"
+                        VerticalAlignment="Center"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
+                    </Button>
+                </Grid>
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

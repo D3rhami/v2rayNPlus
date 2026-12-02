@@ -20,6 +20,9 @@ public partial class ProfilesView
 
         grpScroller.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
+        btnSearchToggle.Click += BtnSearchToggle_Click;
+        btnSearchClose.Click += BtnSearchClose_Click;
+        this.PreviewKeyDown += View_PreviewKeyDown;
         txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
         lstProfiles.PreviewKeyDown += LstProfiles_PreviewKeyDown;
         lstProfiles.SelectionChanged += LstProfiles_SelectionChanged;
@@ -314,11 +317,6 @@ public partial class ProfilesView
                     ViewModel?.ServerSpeedtest(ESpeedActionType.Mixedtest);
                     break;
 
-                case Key.F:
-                    txtServerFilter.Focus();
-                    txtServerFilter.SelectAll();
-                    break;
-
                 case Key.M:
                     MoveSelectedToGroup();
                     break;
@@ -414,6 +412,54 @@ public partial class ProfilesView
         {
             ViewModel?.RefreshServers();
         }
+    }
+
+    private void BtnSearchToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (searchBoxPanel.Visibility == Visibility.Visible)
+        {
+            CollapseSearch();
+        }
+        else
+        {
+            ExpandSearch();
+        }
+    }
+
+    private void BtnSearchClose_Click(object sender, RoutedEventArgs e)
+    {
+        CollapseSearch();
+    }
+
+    private void View_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        var ctrlDown = Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl);
+        var altDown = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
+
+        if (ctrlDown && !altDown && e.Key is Key.F)
+        {
+            ExpandSearch();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key is Key.Escape && searchBoxPanel.Visibility == Visibility.Visible && searchBoxPanel.IsKeyboardFocusWithin)
+        {
+            CollapseSearch();
+            e.Handled = true;
+        }
+    }
+
+    private void ExpandSearch()
+    {
+        searchBoxPanel.Visibility = Visibility.Visible;
+        txtServerFilter.Focus();
+        txtServerFilter.SelectAll();
+    }
+
+    private void CollapseSearch()
+    {
+        searchBoxPanel.Visibility = Visibility.Collapsed;
     }
 
     private void GrpScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
