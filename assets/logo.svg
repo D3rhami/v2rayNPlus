@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="Scanline Vector — v2rayNplus Logo">
+  <!-- 7 horizontal scanline bars tapering into a 60-degree V -->
+  <rect x="14" y="16" width="16" height="6" fill="#787878" />
+  <rect x="54" y="16" width="16" height="6" fill="#787878" />
+
+  <rect x="18" y="26" width="16" height="6" fill="#787878" />
+  <rect x="50" y="26" width="36" height="6" fill="#FF5A1F" />
+
+  <rect x="22" y="36" width="16" height="6" fill="#787878" />
+  <rect x="46" y="36" width="36" height="6" fill="#FF5A1F" />
+
+  <rect x="26" y="46" width="16" height="6" fill="#787878" />
+  <rect x="42" y="46" width="16" height="6" fill="#787878" />
+
+  <rect x="30" y="56" width="24" height="6" fill="#787878" />
+  <rect x="34" y="66" width="16" height="6" fill="#787878" />
+  <rect x="38" y="76" width="8" height="6" fill="#FF5A1F" />
+
+  <!-- Vertical '+' crossbar intersecting rows 2 and 3 -->
+  <rect x="69" y="18" width="8" height="32" fill="#FF5A1F" />
+</svg>

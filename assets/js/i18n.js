@@ -151,4 +151,6 @@
   currentLang = detect();
   window.I18N = { DICTS: DICTS, t: t, apply: apply, current: current, toggle: toggle };
   apply(currentLang);
+  const toggleButton = document.getElementById("lang-toggle");
+  if (toggleButton) toggleButton.addEventListener("click", toggle);
 })();

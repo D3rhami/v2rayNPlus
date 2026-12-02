@@ -20,7 +20,7 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --container: 1080px;
+  --container: 1200px;
   --nav-h: 64px;
 }
 
@@ -149,7 +149,7 @@ pre {
 
 #platforms, #verify, #features, #changelog { scroll-margin-top: calc(var(--nav-h) + 20px); }
 
-#hero { padding-block-start: 72px; }
+#hero { padding-block-start: 40px; }
 
 .hero {
   display: grid;
@@ -159,6 +159,21 @@ pre {
 }
 
 .hero-copy { min-width: 0; }
+
+.hero-name {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-block-end: var(--space-4);
+}
+
+.hero-name img {
+  width: clamp(72px, 9vw, 120px);
+  height: auto;
+  flex-shrink: 0;
+}
+
+.hero-name h1 { margin-block-end: 0; }
 
 h1 {
   font-size: clamp(2.4rem, 5vw, 3.6rem);
@@ -240,7 +255,7 @@ h1 {
   font-family: var(--font-mono), var(--mono-stack);
   font-size: 12.5px;
   line-height: 1.8;
-  min-height: calc(12.5px * 1.8 * 8);
+  min-height: calc(12.5px * 1.8 * 6);
 }
 
 .console-log div { white-space: pre-wrap; overflow-wrap: break-word; }
@@ -502,6 +517,9 @@ h1 {
 }
 
 @media (max-width: 600px) {
+  .hero-name { gap: 14px; }
+  .hero-name img { width: 56px; }
+  .hero .hero-tagline { font-size: 1rem; }
   .platform-grid { grid-template-columns: 1fr; }
   .platform--primary { grid-template-columns: 1fr; padding: 18px; }
   .platform--primary > .asset-rows {
@@ -521,6 +539,7 @@ h1 {
 @media (max-width: 380px) {
   .nav-inner, .section, #footer > div { padding-inline: var(--space-4); }
   h1 { font-size: clamp(2rem, 9vw, 2.4rem); }
+  .hero-name img { width: 44px; }
   .hero { gap: var(--space-6); }
 }
 
