@@ -164,9 +164,18 @@ public partial class UpdateService(DownloadService downloadService, Config confi
             {
                 return result;
             }
-            if (type == ECoreType.v2rayN && result.Version <= new SemanticVersion(Utils.GetVersionInfo()))
+            if (type == ECoreType.v2rayN)
             {
-                return new UpdateResult(false, string.Format(ResUI.IsLatestN, Global.AppName, Utils.GetVersionInfo()));
+                if (result.Version <= new SemanticVersion(Utils.GetVersionInfo()))
+                {
+                    return new UpdateResult(false, string.Format(ResUI.IsLatestN, Global.AppName, Utils.GetVersionInfo()));
+                }
+                return await ParseDownloadUrl(type, result, cancellationToken);
+            }
+            var installed = await GetCoreVersion(type, cancellationToken);
+            if (installed.Version > new SemanticVersion(0, 0, 0) && result.Version <= installed.Version)
+            {
+                return new UpdateResult(false, string.Format(ResUI.IsLatestCore, type, installed.Version));
             }
             return await ParseDownloadUrl(type, result, cancellationToken);
         }
