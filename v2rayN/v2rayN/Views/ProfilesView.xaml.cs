@@ -51,6 +51,10 @@ public partial class ProfilesView
         {
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
+            ViewModel!.RefreshServersRequested.AsObservable().Subscribe((RxVoid _) =>
+            {
+                Application.Current?.Dispatcher.InvokeAsync(RefreshRowHeaders, System.Windows.Threading.DispatcherPriority.Background);
+            }).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSub, v => v.lstGroup.SelectedItem).DisposeWith(disposables);
@@ -234,9 +238,39 @@ public partial class ProfilesView
         e.Row.Header = GetRowHeader(e.Row);
     }
 
-    private string GetRowHeader(DataGridRow row)
+    private object GetRowHeader(DataGridRow row)
     {
-        return lstProfiles.SelectedItems.Contains(row.Item) ? "✓" : $" {row.GetIndex() + 1}";
+        if (row.Item is ProfileItemModel { IsActive: true })
+        {
+            return new TextBlock
+            {
+                Text = "✔",
+                FontWeight = FontWeights.ExtraBold,
+                FontSize = 15,
+                Foreground = new SolidColorBrush(Color.FromRgb(0x7E, 0xC8, 0xFF)),
+                TextAlignment = TextAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+        }
+        return new TextBlock
+        {
+            Text = $"{row.GetIndex() + 1}",
+            TextAlignment = TextAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+    }
+
+    private void RefreshRowHeaders()
+    {
+        for (var i = 0; i < lstProfiles.Items.Count; i++)
+        {
+            if (lstProfiles.ItemContainerGenerator.ContainerFromIndex(i) is DataGridRow row)
+            {
+                row.Header = GetRowHeader(row);
+            }
+        }
     }
 
     private void LstProfiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
