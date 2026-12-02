@@ -11,6 +11,11 @@ public partial class ProfilesView
 {
     private static Config _config;
     private static readonly string _tag = "ProfilesView";
+    private DateTime _lastClearSelectionAt = DateTime.MinValue;
+    private Point _chipDragStartPoint;
+    private double _chipDragStartOffset;
+    private bool _chipDragActive;
+    private bool _chipDragButtonPressed;
 
     public ProfilesView()
     {
@@ -18,12 +23,15 @@ public partial class ProfilesView
 
         _config = AppManager.Instance.Config;
 
+        grpChipsHost.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
         grpScroller.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
+        lstGroup.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
+        PreviewMouseWheel += ProfilesView_PreviewMouseWheel;
+        grpScroller.PreviewMouseLeftButtonDown += GrpScroller_PreviewMouseLeftButtonDown;
+        grpScroller.PreviewMouseMove += GrpScroller_PreviewMouseMove;
+        grpScroller.PreviewMouseLeftButtonUp += GrpScroller_PreviewMouseLeftButtonUp;
+        grpScroller.LostMouseCapture += GrpScroller_CaptureReset;
         btnAutofitColumnWidth.Click += BtnAutofitColumnWidth_Click;
-        btnSearchToggle.Click += BtnSearchToggle_Click;
-        btnSearchClose.Click += BtnSearchClose_Click;
-        this.PreviewKeyDown += View_PreviewKeyDown;
-        txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
         lstProfiles.PreviewKeyDown += LstProfiles_PreviewKeyDown;
         lstProfiles.SelectionChanged += LstProfiles_SelectionChanged;
         lstProfiles.LoadingRow += LstProfiles_LoadingRow;
@@ -46,7 +54,6 @@ public partial class ProfilesView
 
             this.OneWayBind(ViewModel, vm => vm.SubItems, v => v.lstGroup.ItemsSource).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SelectedSub, v => v.lstGroup.SelectedItem).DisposeWith(disposables);
-            this.Bind(ViewModel, vm => vm.ServerFilter, v => v.txtServerFilter.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.HideUnavailable, v => v.togHideUnavailable.IsChecked).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.AddSubCmd, v => v.btnAddSub).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.EditSubCmd, v => v.btnEditSub).DisposeWith(disposables);
@@ -206,11 +213,30 @@ public partial class ProfilesView
                 ViewModel.ResumeAutoSelect();
             }
         }
+        foreach (var item in e.RemovedItems)
+        {
+            if (lstProfiles.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow row)
+            {
+                row.Header = GetRowHeader(row);
+            }
+        }
+        foreach (var item in e.AddedItems)
+        {
+            if (lstProfiles.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow row)
+            {
+                row.Header = GetRowHeader(row);
+            }
+        }
     }
 
     private void LstProfiles_LoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        e.Row.Header = $" {e.Row.GetIndex() + 1}";
+        e.Row.Header = GetRowHeader(e.Row);
+    }
+
+    private string GetRowHeader(DataGridRow row)
+    {
+        return lstProfiles.SelectedItems.Contains(row.Item) ? "✓" : $" {row.GetIndex() + 1}";
     }
 
     private void LstProfiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
@@ -243,6 +269,16 @@ public partial class ProfilesView
 
     private async void menuClearSelection_Click(object sender, RoutedEventArgs e)
     {
+        await ClearProfileSelection();
+    }
+
+    public async Task ClearProfileSelection()
+    {
+        if ((DateTime.UtcNow - _lastClearSelectionAt).TotalMilliseconds < 250)
+        {
+            return;
+        }
+        _lastClearSelectionAt = DateTime.UtcNow;
         lstProfiles.SelectedItems.Clear();
         ViewModel?.ClearSelection();
         await ViewModel?.ReleaseActiveServer();
@@ -300,9 +336,7 @@ public partial class ProfilesView
 
                 case Key.S:
                     e.Handled = true;
-                    lstProfiles.SelectedItems.Clear();
-                    ViewModel?.ClearSelection();
-                    await ViewModel?.ReleaseActiveServer();
+                    await ClearProfileSelection();
                     break;
 
                 case Key.C:
@@ -406,70 +440,96 @@ public partial class ProfilesView
         }
     }
 
-    private void TxtServerFilter_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key is Key.Enter or Key.Return)
-        {
-            ViewModel?.RefreshServers();
-        }
-    }
-
-    private void BtnSearchToggle_Click(object sender, RoutedEventArgs e)
-    {
-        if (searchBoxPanel.Visibility == Visibility.Visible)
-        {
-            CollapseSearch();
-        }
-        else
-        {
-            ExpandSearch();
-        }
-    }
-
-    private void BtnSearchClose_Click(object sender, RoutedEventArgs e)
-    {
-        CollapseSearch();
-    }
-
-    private void View_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        var ctrlDown = Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl);
-        var altDown = Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt);
-
-        if (ctrlDown && !altDown && e.Key is Key.F)
-        {
-            ExpandSearch();
-            e.Handled = true;
-            return;
-        }
-
-        if (e.Key is Key.Escape && searchBoxPanel.Visibility == Visibility.Visible && searchBoxPanel.IsKeyboardFocusWithin)
-        {
-            CollapseSearch();
-            e.Handled = true;
-        }
-    }
-
-    private void ExpandSearch()
-    {
-        searchBoxPanel.Visibility = Visibility.Visible;
-        txtServerFilter.Focus();
-        txtServerFilter.SelectAll();
-    }
-
-    private void CollapseSearch()
-    {
-        searchBoxPanel.Visibility = Visibility.Collapsed;
-    }
-
     private void GrpScroller_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
     {
-        if (grpScroller.ScrollableWidth <= 0)
+        if (e.Handled)
         {
             return;
         }
-        grpScroller.ScrollToHorizontalOffset(grpScroller.HorizontalOffset - e.Delta);
+        if (grpScroller.ScrollableHeight <= 0)
+        {
+            return;
+        }
+        grpScroller.ScrollToVerticalOffset(grpScroller.VerticalOffset - e.Delta);
         e.Handled = true;
+    }
+
+    private void ProfilesView_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Handled)
+        {
+            return;
+        }
+        if (TrySlideChipsOnWheel(e))
+        {
+            e.Handled = true;
+        }
+    }
+
+    public bool TrySlideChipsOnWheel(MouseWheelEventArgs e)
+    {
+        if (grpScroller.ScrollableHeight <= 0)
+        {
+            return false;
+        }
+        var pos = Mouse.GetPosition(grpChipsHost);
+        if (pos.X < 0 || pos.Y < 0 || pos.X > grpChipsHost.ActualWidth || pos.Y > grpChipsHost.ActualHeight)
+        {
+            return false;
+        }
+        grpScroller.ScrollToVerticalOffset(grpScroller.VerticalOffset - e.Delta);
+        return true;
+    }
+
+    private void GrpScroller_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.OriginalSource is ScrollBar)
+        {
+            return;
+        }
+        _chipDragStartPoint = e.GetPosition(grpScroller);
+        _chipDragStartOffset = grpScroller.VerticalOffset;
+        _chipDragButtonPressed = true;
+    }
+
+    private void GrpScroller_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_chipDragButtonPressed || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+        var dy = e.GetPosition(grpScroller).Y - _chipDragStartPoint.Y;
+        if (!_chipDragActive && Math.Abs(dy) > 4)
+        {
+            _chipDragActive = true;
+            grpScroller.CaptureMouse();
+        }
+        if (_chipDragActive)
+        {
+            grpScroller.ScrollToVerticalOffset(_chipDragStartOffset - dy);
+            e.Handled = true;
+        }
+    }
+
+    private void GrpScroller_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_chipDragActive)
+        {
+            grpScroller.ReleaseMouseCapture();
+            e.Handled = true;
+        }
+        _chipDragButtonPressed = false;
+        _chipDragActive = false;
+    }
+
+    private void GrpScroller_CaptureReset(object? sender, EventArgs e)
+    {
+        if (grpScroller.IsMouseCaptured)
+        {
+            return;
+        }
+        _chipDragButtonPressed = false;
+        _chipDragActive = false;
     }
 
     #endregion Event

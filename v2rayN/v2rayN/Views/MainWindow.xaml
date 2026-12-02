@@ -38,15 +38,23 @@
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <Grid>
             <DockPanel>
-                <ToolBarTray DockPanel.Dock="Top">
+                <Grid DockPanel.Dock="Top">
+                    <ToolBarTray>
                     <ToolBar
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         ClipToBounds="True"
                         KeyboardNavigation.TabNavigation="Continue"
                         Style="{StaticResource MaterialDesignToolBar}">
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
-                            <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
+                        <materialDesign:PopupBox
+                            Padding="-2"
+                            StaysOpen="True"
+                            ToolBar.OverflowMode="Never"
+                            Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
+                            <ContentControl x:Name="pbTheme" />
+                        </materialDesign:PopupBox>
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
+                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -150,9 +158,9 @@
                                     Header="{x:Static resx:ResUI.TbAetherRenewKey}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
-                            <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
+                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -186,9 +194,9 @@
                                     Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
-                            <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
+                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -261,11 +269,11 @@
                                     Header="{x:Static resx:ResUI.menuOpenTheFileLocation}" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
                             <MenuItem
                                 x:Name="menuHelp"
-                                Padding="{StaticResource MarginLeftRight8}"
+                                Padding="4,0"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -280,11 +288,11 @@
                                 <Separator Margin="-40,5" />
                             </MenuItem>
                         </Menu>
-                        <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
                             <MenuItem
                                 x:Name="menuReload"
-                                Padding="{StaticResource MarginLeftRight8}"
+                                Padding="4,0"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuReload}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -297,10 +305,11 @@
                                 </MenuItem.Header>
                             </MenuItem>
                         </Menu>
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
                             <MenuItem
                                 x:Name="menuUnblockTest"
-                                Padding="{StaticResource MarginLeftRight8}"
+                                Padding="4,0"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuBunnyTest}"
                                 ToolTipService.InitialShowDelay="0"
                                 ToolTipService.ShowDuration="20000">
@@ -318,11 +327,11 @@
                                 </MenuItem.Header>
                             </MenuItem>
                         </Menu>
-                        <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
+                        <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
                             <MenuItem
                                 x:Name="menuClose"
-                                Padding="{StaticResource MarginLeftRight8}"
+                                Padding="4,0"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuClose}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -336,22 +345,49 @@
                             </MenuItem>
                         </Menu>
 
-                        <materialDesign:PopupBox
-                            Padding="-2"
-                            HorizontalAlignment="Right"
-                            StaysOpen="True"
-                            Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
-                            <ContentControl x:Name="pbTheme" />
-                        </materialDesign:PopupBox>
-
                         <Button
                             x:Name="btnNewUpdate"
                             Margin="{StaticResource MarginLeftRight8}"
                             Content="{x:Static resx:ResUI.menuNewUpdate}"
                             Style="{StaticResource DefButton}"
+                            ToolBar.OverflowMode="Never"
                             Visibility="Hidden" />
                     </ToolBar>
-                </ToolBarTray>
+                    </ToolBarTray>
+                    <StackPanel
+                        Margin="0,0,4,0"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal">
+                        <Button
+                            x:Name="btnSearchToggle"
+                            Width="30"
+                            Height="30"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                            Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                            ToolTip="{x:Static resx:ResUI.MsgServerTitle}">
+                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Magnify" />
+                        </Button>
+                        <StackPanel
+                            x:Name="searchBoxPanel"
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Visibility="Collapsed">
+                            <TextBox
+                                x:Name="txtServerFilter"
+                                Width="200"
+                                VerticalAlignment="Center"
+                                VerticalContentAlignment="Center"
+                                materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
+                                materialDesign:TextFieldAssist.HasClearButton="True"
+                                AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                                Style="{StaticResource DefTextBox}"
+                                ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
 
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
 

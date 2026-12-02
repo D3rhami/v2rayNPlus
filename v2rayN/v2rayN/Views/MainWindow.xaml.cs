@@ -9,6 +9,7 @@ namespace v2rayN.Views;
 public partial class MainWindow
 {
     private static Config _config;
+    private static bool _globalKeysRegistered;
     private readonly SingleReplaceableDisposable _layoutBindingsDisposable = new();
     private CheckUpdateView? _checkUpdateView;
     private BackupAndRestoreView? _backupAndRestoreView;
@@ -28,6 +29,14 @@ public partial class MainWindow
         menuCheckUpdate.Click += MenuCheckUpdate_Click;
         btnNewUpdate.Click += MenuCheckUpdate_Click;
         menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
+        btnSearchToggle.Click += BtnSearchToggle_Click;
+        txtServerFilter.PreviewKeyDown += TxtServerFilter_PreviewKeyDown;
+        if (!_globalKeysRegistered)
+        {
+            _globalKeysRegistered = true;
+            EventManager.RegisterClassHandler(typeof(Window), Keyboard.PreviewKeyDownEvent, new KeyEventHandler(GlobalPreviewKeyDown), true);
+            EventManager.RegisterClassHandler(typeof(Window), Mouse.PreviewMouseWheelEvent, new MouseWheelEventHandler(GlobalPreviewMouseWheel), false);
+        }
 
         pbTheme.Content ??= new ThemeSettingView();
 
@@ -84,6 +93,20 @@ public partial class MainWindow
             this.OneWayBind(ViewModel, vm => vm.BlReloadEnabled, v => v.menuReload.IsEnabled).DisposeWith(disposables);
 
             this.OneWayBind(ViewModel, vm => vm.BlNewUpdate, v => v.btnNewUpdate.Visibility).DisposeWith(disposables);
+
+            this.WhenAnyValue(v => v.ViewModel.ProfilesViewModel.ServerFilter)
+                .Subscribe(text => txtServerFilter.Text = text)
+                .DisposeWith(disposables);
+
+            this.WhenAnyValue(v => v.txtServerFilter.Text)
+                .Subscribe(text =>
+                {
+                    if (ViewModel is not null)
+                    {
+                        ViewModel.ProfilesViewModel.ServerFilter = text;
+                    }
+                })
+                .DisposeWith(disposables);
 
             _layoutBindingsDisposable.DisposeWith(disposables);
 
@@ -233,6 +256,14 @@ public partial class MainWindow
         {
             switch (e.Key)
             {
+                case Key.F:
+                    if (!IsFocusInsideDialogHost())
+                    {
+                        ExpandSearch();
+                        e.Handled = true;
+                    }
+                    break;
+
                 case Key.V:
                     if (Keyboard.FocusedElement is TextBox)
                     {
@@ -253,10 +284,124 @@ public partial class MainWindow
         }
         else
         {
+            if (e.Key == Key.Escape && searchBoxPanel.Visibility == Visibility.Visible && searchBoxPanel.IsKeyboardFocusWithin)
+            {
+                CollapseSearch();
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key == Key.F5)
             {
                 ViewModel?.Reload();
             }
+        }
+    }
+
+    private void GlobalPreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not MainWindow || e.Handled)
+        {
+            return;
+        }
+        if (IsFocusInsideDialogHost())
+        {
+            return;
+        }
+        var view = tabProfiles.Content as ProfilesView ?? tabProfiles1.Content as ProfilesView ?? tabProfiles2.Content as ProfilesView;
+        if (view is not null && view.TrySlideChipsOnWheel(e))
+        {
+            e.Handled = true;
+        }
+    }
+
+    private static void GlobalPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is not Key.S)
+        {
+            return;
+        }
+        var mods = Keyboard.Modifiers;
+        if ((mods & ModifierKeys.Control) != ModifierKeys.Control || (mods & ModifierKeys.Alt) != ModifierKeys.None)
+        {
+            return;
+        }
+        if (Application.Current?.Windows.OfType<MainWindow>().FirstOrDefault() is not { } mainWindow)
+        {
+            return;
+        }
+        mainWindow.ClearProfileSelection();
+        e.Handled = true;
+    }
+
+    private async void ClearProfileSelection()
+    {
+        var view = tabProfiles.Content as ProfilesView ?? tabProfiles1.Content as ProfilesView ?? tabProfiles2.Content as ProfilesView;
+        if (view is not null)
+        {
+            await view.ClearProfileSelection();
+            return;
+        }
+        ViewModel?.ProfilesViewModel?.ClearSelection();
+        await ViewModel?.ProfilesViewModel?.ReleaseActiveServer();
+    }
+
+    private static bool IsFocusInsideDialogHost()
+    {
+        DependencyObject? current = Keyboard.FocusedElement as DependencyObject;
+        while (current != null)
+        {
+            if (current is DialogHost)
+            {
+                return true;
+            }
+            var parent = VisualTreeHelper.GetParent(current) ?? LogicalTreeHelper.GetParent(current);
+            if (parent is null)
+            {
+                break;
+            }
+            current = parent;
+        }
+        return false;
+    }
+
+    private void TxtServerFilter_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.Enter or Key.Return)
+        {
+            ViewModel?.ProfilesViewModel?.RefreshServers();
+        }
+    }
+
+    private void BtnSearchToggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (searchBoxPanel.Visibility == Visibility.Visible)
+        {
+            CollapseSearch();
+        }
+        else
+        {
+            ExpandSearch();
+        }
+    }
+
+    private void ExpandSearch()
+    {
+        searchBoxPanel.Visibility = Visibility.Visible;
+        txtServerFilter.Focus();
+        txtServerFilter.SelectAll();
+    }
+
+    private void CollapseSearch()
+    {
+        searchBoxPanel.Visibility = Visibility.Collapsed;
+        if (tabProfiles.Content is not ProfilesView profilesView)
+        {
+            profilesView = tabProfiles1.Content as ProfilesView ?? tabProfiles2.Content as ProfilesView;
+        }
+        if (profilesView?.FindName("lstProfiles") is DataGrid profilesList)
+        {
+            profilesList.Focus();
         }
     }
 

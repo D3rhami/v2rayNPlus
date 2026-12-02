@@ -21,126 +21,124 @@
         <conv:UnblockStatusColorConverter x:Key="UnblockStatusColorConverter" />
         <Style
             x:Key="GroupChipItem"
-            BasedOn="{StaticResource MyChipListBoxItem}"
             TargetType="ListBoxItem">
-            <Setter Property="Margin" Value="-2,1" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="#C8CDD6" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                        <Border
+                            x:Name="border"
+                            Background="#1E2228"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            Padding="8,2"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter RecognizesAccessKey="False" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#2A2F38" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1f3a5f" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NeutralCompactButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#2E323A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#C8CDD6" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#23262D" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1C1F25" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NeutralCompactToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#2E323A" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#C8CDD6" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border
+                            x:Name="border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="#7EC8FF" />
+                                <Setter TargetName="border" Property="Background" Value="#23262D" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#23262D" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#1C1F25" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="False">
-                <StackPanel
-                    x:Name="searchBoxPanel"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Orientation="Horizontal"
-                    Visibility="Collapsed">
-                    <TextBox
-                        x:Name="txtServerFilter"
-                        Width="200"
-                        VerticalAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgServerTitle}"
-                        materialDesign:TextFieldAssist.HasClearButton="True"
-                        AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
-                        Style="{StaticResource DefTextBox}"
-                        ToolTip="{x:Static resx:ResUI.MsgServerTitle}" />
-                    <Button
-                        x:Name="btnSearchClose"
-                        Width="24"
-                        Height="24"
-                        Margin="4,0,0,0"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="{x:Static resx:ResUI.menuClose}"
-                        Background="Transparent"
-                        BorderThickness="0"
-                        ToolTip="{x:Static resx:ResUI.menuClose}">
-                        <materialDesign:PackIcon Width="16" Height="16" VerticalAlignment="Center" Kind="Close" />
-                    </Button>
-                </StackPanel>
-                <Button
-                    x:Name="btnSearchToggle"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.MsgServerTitle}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="Magnify" />
-                </Button>
-            </DockPanel>
             <DockPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top" LastChildFill="True">
-                <Border
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Background="#23262B"
-                    BorderBrush="#3A3F45"
-                    BorderThickness="1"
-                    CornerRadius="6"
-                    SnapsToDevicePixels="True">
-                    <StackPanel>
-                        <Button
-                            x:Name="btnRemoveUnavailable"
-                            Height="20"
-                            HorizontalAlignment="Stretch"
-                            Background="Transparent"
-                            BorderBrush="#3A3F45"
-                            BorderThickness="0,0,0,1"
-                            Foreground="#B8BFC8"
-                            Padding="8,0"
-                            Content="{x:Static resx:ResUI.SpRemoveUnavailable}"
-                            FontSize="{DynamicResource StdFontSize}"
-                            materialDesign:ButtonAssist.CornerRadius="5,5,0,0"
-                            ToolTip="{x:Static resx:ResUI.SpRemoveUnavailableTip}" />
-                        <Button
-                            x:Name="btnRemoveDuplicates"
-                            Height="20"
-                            HorizontalAlignment="Stretch"
-                            Background="Transparent"
-                            BorderBrush="#3A3F45"
-                            BorderThickness="0,0,0,1"
-                            Foreground="#B8BFC8"
-                            Padding="8,0"
-                            Content="{x:Static resx:ResUI.SpRemoveDuplicates}"
-                            FontSize="{DynamicResource StdFontSize}"
-                            materialDesign:ButtonAssist.CornerRadius="0"
-                            ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}" />
-                        <Button
-                            x:Name="btnKeepOk"
-                            Height="20"
-                            HorizontalAlignment="Stretch"
-                            Background="Transparent"
-                            BorderBrush="#3A3F45"
-                            BorderThickness="0"
-                            Foreground="#B8BFC8"
-                            Padding="8,0"
-                            Content="{x:Static resx:ResUI.SpKeepOnlyOk}"
-                            FontSize="{DynamicResource StdFontSize}"
-                            materialDesign:ButtonAssist.CornerRadius="0,0,5,5"
-                            ToolTip="{x:Static resx:ResUI.SpKeepOnlyOkTip}" />
-                    </StackPanel>
-                </Border>
-                <CheckBox
-                    x:Name="togHideUnavailable"
-                    Margin="{StaticResource MarginLeftRight8}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Content="{x:Static resx:ResUI.SpHideUnavailable}" />
-                <Button
-                    x:Name="btnSpeedtestStop"
-                    Width="30"
-                    Height="30"
-                    Margin="{StaticResource MarginLeftRight4}"
-                    VerticalAlignment="Center"
-                    DockPanel.Dock="Right"
-                    Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                    ToolTip="{x:Static resx:ResUI.SpStopTests}">
-                    <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" Foreground="#E57373" />
-                </Button>
-                <Grid VerticalAlignment="Center" DockPanel.Dock="Right">
+                <Grid Margin="0,0,2,0" VerticalAlignment="Center" DockPanel.Dock="Right">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
@@ -150,13 +148,109 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <Button
-                        x:Name="menuMixedTestServer"
+                        x:Name="btnRemoveUnavailable"
+                        Height="28"
+                        Margin="1"
+                        Padding="8,0"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Style="{StaticResource NeutralCompactButton}"
+                        ToolTip="{x:Static resx:ResUI.SpRemoveUnavailableTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="12" Height="12" VerticalAlignment="Center" Kind="DeleteSweep" />
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource StdFontSize}"
+                                Text="{x:Static resx:ResUI.SpRemoveUnavailable}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="btnRemoveDuplicates"
+                        Height="28"
+                        Margin="1"
+                        Padding="8,0"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Style="{StaticResource NeutralCompactButton}"
+                        ToolTip="{x:Static resx:ResUI.SpRemoveDuplicatesTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="12" Height="12" VerticalAlignment="Center" Kind="ContentDuplicate" />
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource StdFontSize}"
+                                Text="{x:Static resx:ResUI.SpRemoveDuplicates}" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="btnKeepOk"
+                        Height="28"
+                        Margin="1"
+                        Padding="8,0"
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Style="{StaticResource NeutralCompactButton}"
+                        ToolTip="{x:Static resx:ResUI.SpKeepOnlyOkTip}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="12" Height="12" VerticalAlignment="Center" Kind="CheckCircleOutline" />
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource StdFontSize}"
+                                Text="{x:Static resx:ResUI.SpKeepOnlyOk}" />
+                        </StackPanel>
+                    </Button>
+                    <ToggleButton
+                        x:Name="togHideUnavailable"
+                        Height="28"
+                        Margin="1"
+                        Padding="8,0"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        AutomationProperties.Name="{x:Static resx:ResUI.SpHideUnavailable}"
+                        Style="{StaticResource NeutralCompactToggle}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Width="12" Height="12" VerticalAlignment="Center" Kind="EyeOff" />
+                            <TextBlock
+                                Margin="4,0,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="{DynamicResource StdFontSize}"
+                                Text="{x:Static resx:ResUI.SpHideUnavailable}" />
+                        </StackPanel>
+                    </ToggleButton>
+                </Grid>
+                <Grid VerticalAlignment="Center" DockPanel.Dock="Right">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        x:Name="btnFastRealPing"
                         Width="30"
                         Height="30"
-                        Margin="4,0,4,1"
+                        Margin="2,1"
                         VerticalAlignment="Center"
                         Grid.Row="0"
                         Grid.Column="0"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                    </Button>
+                    <Button
+                        x:Name="menuMixedTestServer"
+                        Width="30"
+                        Height="30"
+                        Margin="2,1"
+                        VerticalAlignment="Center"
+                        Grid.Row="0"
+                        Grid.Column="1"
                         Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                         ToolTip="{x:Static resx:ResUI.menuMixedTestServer}">
                         <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
@@ -165,10 +259,10 @@
                         x:Name="btnUnblockTest"
                         Width="30"
                         Height="30"
-                        Margin="4,0,4,1"
+                        Margin="2,1"
                         VerticalAlignment="Center"
                         Grid.Row="0"
-                        Grid.Column="1"
+                        Grid.Column="2"
                         Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                         ToolTipService.InitialShowDelay="0"
                         ToolTipService.ShowDuration="20000">
@@ -178,43 +272,131 @@
                         <materialDesign:PackIcon VerticalAlignment="Center" Kind="EasterOutline" />
                     </Button>
                     <Button
-                        x:Name="btnFastRealPing"
+                        x:Name="btnSpeedtestStop"
                         Width="30"
                         Height="30"
-                        Margin="4,1,4,0"
+                        Margin="2,1"
                         VerticalAlignment="Center"
-                        Grid.Row="1"
-                        Grid.Column="0"
+                        Grid.Row="0"
+                        Grid.Column="3"
                         Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                        ToolTip="{x:Static resx:ResUI.menuFastRealPing}">
-                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="LightningBolt" />
+                        ToolTip="{x:Static resx:ResUI.SpStopTests}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="StopCircle" Foreground="#E57373" />
                     </Button>
                     <Button
                         x:Name="btnAutofitColumnWidth"
                         Width="30"
                         Height="30"
-                        Margin="4,1,4,0"
+                        Margin="2,1"
                         VerticalAlignment="Center"
                         Grid.Row="1"
-                        Grid.Column="1"
+                        Grid.Column="0"
                         AutomationProperties.Name="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}"
                         Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                         ToolTip="{x:Static resx:ResUI.menuProfileAutofitColumnWidth}">
                         <materialDesign:PackIcon VerticalAlignment="Center" Kind="ArrowSplitVertical" />
                     </Button>
+                    <Button
+                        x:Name="btnEditSub"
+                        Width="30"
+                        Height="30"
+                        Margin="2,1"
+                        VerticalAlignment="Center"
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuSubEdit}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
+                    </Button>
+                    <Button
+                        x:Name="btnAddSub"
+                        Width="30"
+                        Height="30"
+                        Margin="2,1"
+                        VerticalAlignment="Center"
+                        Grid.Row="1"
+                        Grid.Column="2"
+                        AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
+                        Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
+                        ToolTip="{x:Static resx:ResUI.menuSubAdd}">
+                        <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
+                    </Button>
                 </Grid>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <Rectangle
+                    Width="1"
+                    Margin="6,2"
+                    DockPanel.Dock="Right"
+                    Fill="#333842" />
+                <Grid
+                    x:Name="grpChipsHost"
+                    Background="Transparent">
                     <ScrollViewer
-                        Grid.Column="0"
                         x:Name="grpScroller"
                         VerticalAlignment="Center"
-                        HorizontalScrollBarVisibility="Auto"
-                        VerticalScrollBarVisibility="Disabled"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto"
+                        MaxHeight="48"
                         Padding="0,0,2,0">
+                        <ScrollViewer.Resources>
+                            <Style TargetType="ScrollBar">
+                                <Setter Property="Background" Value="Transparent" />
+                                <Style.Triggers>
+                                    <Trigger Property="Orientation" Value="Horizontal">
+                                        <Setter Property="Height" Value="2" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ScrollBar">
+                                                    <Track x:Name="PART_Track" IsDirectionReversed="False">
+                                                        <Track.DecreaseRepeatButton>
+                                                            <RepeatButton Background="Transparent" BorderThickness="0" Command="ScrollBar.PageLeftCommand" Focusable="False" />
+                                                        </Track.DecreaseRepeatButton>
+                                                        <Track.IncreaseRepeatButton>
+                                                            <RepeatButton Background="Transparent" BorderThickness="0" Command="ScrollBar.PageRightCommand" Focusable="False" />
+                                                        </Track.IncreaseRepeatButton>
+                                                        <Track.Thumb>
+                                                            <Thumb Height="2">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate TargetType="Thumb">
+                                                                        <Border Background="#3A3A5A" CornerRadius="1" />
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                        </Track.Thumb>
+                                                    </Track>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                    <Trigger Property="Orientation" Value="Vertical">
+                                        <Setter Property="Width" Value="2" />
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ScrollBar">
+                                                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                                        <Track.DecreaseRepeatButton>
+                                                            <RepeatButton Background="Transparent" BorderThickness="0" Command="ScrollBar.PageUpCommand" Focusable="False" />
+                                                        </Track.DecreaseRepeatButton>
+                                                        <Track.IncreaseRepeatButton>
+                                                            <RepeatButton Background="Transparent" BorderThickness="0" Command="ScrollBar.PageDownCommand" Focusable="False" />
+                                                        </Track.IncreaseRepeatButton>
+                                                        <Track.Thumb>
+                                                            <Thumb Width="2">
+                                                                <Thumb.Template>
+                                                                    <ControlTemplate TargetType="Thumb">
+                                                                        <Border Background="#3A3A5A" CornerRadius="1" />
+                                                                    </ControlTemplate>
+                                                                </Thumb.Template>
+                                                            </Thumb>
+                                                        </Track.Thumb>
+                                                    </Track>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ScrollViewer.Resources>
                         <ListBox
                             x:Name="lstGroup"
                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -222,10 +404,12 @@
                             AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}"
                             FontSize="{DynamicResource StdFontSize}"
                             ItemContainerStyle="{StaticResource GroupChipItem}"
-                            Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}">
+                            Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}"
+                            Background="Transparent"
+                            BorderThickness="0">
                             <ListBox.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal" />
+                                    <base:DistributedWrapPanel ItemSpacing="2" LineSpacing="4" />
                                 </ItemsPanelTemplate>
                             </ListBox.ItemsPanel>
                             <ListBox.ItemTemplate>
@@ -235,28 +419,6 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                     </ScrollViewer>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button
-                            x:Name="btnEditSub"
-                            Width="30"
-                            Height="30"
-                            Margin="{StaticResource MarginLeftRight4}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuSubEdit}"
-                            Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                            ToolTip="{x:Static resx:ResUI.menuSubEdit}">
-                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Edit" />
-                        </Button>
-                        <Button
-                            x:Name="btnAddSub"
-                            Width="30"
-                            Height="30"
-                            Margin="{StaticResource MarginLeftRight4}"
-                            AutomationProperties.Name="{x:Static resx:ResUI.menuSubAdd}"
-                            Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
-                            ToolTip="{x:Static resx:ResUI.menuSubAdd}">
-                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Plus" />
-                        </Button>
-                    </StackPanel>
                 </Grid>
             </DockPanel>
             <DataGrid
