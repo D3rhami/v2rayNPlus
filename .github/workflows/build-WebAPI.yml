@@ -67,10 +67,10 @@ jobs:
     timeout-minutes: 45
     # PattN: macOS runners queue for unpredictable times on this plan; the job is extra cross-platform
     # test coverage, so a queue-timeout cancellation must not fail the release or skip its uploads.
-    # It stays out of release runs entirely (workflow_call): a queued-then-cancelled job still taints
-    # the run conclusion even with continue-on-error, and releases must come out green.
+    # It stays out of release runs entirely: a reusable workflow inherits the caller's github context,
+    # so gate on the release_tag input instead of github.event_name.
     continue-on-error: true
-    if: github.event_name != 'workflow_call'
+    if: inputs.release_tag == ''
     env:
       TUNIT_MAX_PARALLEL_TESTS: 1
     steps:

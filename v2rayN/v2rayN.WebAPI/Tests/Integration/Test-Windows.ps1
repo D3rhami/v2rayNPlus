@@ -278,21 +278,33 @@ function Get-WebApiSessionToken {
 
 function Download-TestBackup {
     param([System.Net.Http.HttpClient]$Client, [string]$Url, [string]$Token, [string]$Path)
-    $request = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, "$Url/api/backup/download")
-    $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $Token)
-    try {
-        $response = $Client.SendAsync($request).GetAwaiter().GetResult()
+    $attempts = 5
+    $lastError = $null
+    for ($i = 1; $i -le $attempts; $i++) {
+        $request = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::Get, "$Url/api/backup/download")
+        $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', $Token)
         try {
-            if (-not $response.IsSuccessStatusCode) {
-                throw "Backup download failed with HTTP $([int]$response.StatusCode)."
+            $response = $Client.SendAsync($request).GetAwaiter().GetResult()
+            try {
+                if ($response.IsSuccessStatusCode) {
+                    [IO.File]::WriteAllBytes($Path, $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult())
+                    return
+                }
+                $lastError = "HTTP $([int]$response.StatusCode)"
+            } finally {
+                $response.Dispose()
             }
-            [IO.File]::WriteAllBytes($Path, $response.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult())
+        } catch {
+            $lastError = $_.Exception.Message
         } finally {
-            $response.Dispose()
+            $request.Dispose()
         }
-    } finally {
-        $request.Dispose()
+        if ($i -lt $attempts) {
+            Write-Host "Backup download attempt $i failed ($lastError); retrying in 2s."
+            Start-Sleep -Seconds 2
+        }
     }
+    throw "Backup download failed after $attempts attempts: $lastError"
 }
 
 function Add-RestoreMarkerToBackup([string]$ArchivePath) {
