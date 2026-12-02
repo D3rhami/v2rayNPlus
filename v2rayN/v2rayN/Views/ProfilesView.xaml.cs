@@ -247,7 +247,7 @@ public partial class ProfilesView
                 Text = "✔",
                 FontWeight = FontWeights.ExtraBold,
                 FontSize = 15,
-                Foreground = new SolidColorBrush(Color.FromRgb(0x7E, 0xC8, 0xFF)),
+                Foreground = new SolidColorBrush(Colors.White),
                 TextAlignment = TextAlignment.Center,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 VerticalAlignment = VerticalAlignment.Center
