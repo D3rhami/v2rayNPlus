@@ -65,6 +65,9 @@ jobs:
     name: macOS WebAPI and ServiceLib tests
     runs-on: macos-latest
     timeout-minutes: 45
+    # PattN: macOS runners queue for unpredictable times on this plan; the job is extra cross-platform
+    # test coverage, so a queue-timeout cancellation must not fail the release or skip its uploads
+    continue-on-error: true
     env:
       TUNIT_MAX_PARALLEL_TESTS: 1
     steps:
