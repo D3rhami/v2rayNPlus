@@ -41,7 +41,9 @@ jobs:
   release-web-packages:
     name: sign and upload Web API packages
     # Upload through the shared signing flow, exactly like the desktop packages.
-    if: inputs.release_tag != ''
+    # PattN: !cancelled() so an auxiliary job cancelled in the reusable build (for example the macOS
+    # test job timing out in the runner queue) does not skip the upload while its packages were built.
+    if: ${{ !cancelled() && needs.build.result != 'failure' && inputs.release_tag != '' }}
     needs: build
     uses: ./.github/workflows/upload-sign.yml
     with:
@@ -52,7 +54,7 @@ jobs:
 
   release-web-manifest:
     name: sign and upload Web update manifest
-    if: inputs.release_tag != ''
+    if: ${{ !cancelled() && needs.build.result != 'failure' && needs['release-web-packages'].result == 'success' && inputs.release_tag != '' }}
     # Advertise the update only after its packages and manifest have been uploaded.
     needs: [build, release-web-packages]
     uses: ./.github/workflows/upload-sign.yml
