@@ -18,6 +18,7 @@ public partial class ProfilesView
     private bool _chipDragActive;
     private bool _chipDragButtonPressed;
     private string _countryFilter = string.Empty;
+    private readonly HashSet<string> _typeFilterChecked = new(StringComparer.OrdinalIgnoreCase);
     private bool _suppressCountryFilterSelection;
     private static readonly Brush CountryFunnelIdleBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0xCD, 0xD6));
     private static readonly Brush CountryFunnelActiveBrush = new SolidColorBrush(Color.FromRgb(0x7E, 0xC8, 0xFF));
@@ -47,6 +48,8 @@ public partial class ProfilesView
         btnCountryFilter.Click += BtnCountryFilter_Click;
         lstCountryFilter.SelectionChanged += LstCountryFilter_SelectionChanged;
         lstCountryFilter.PreviewKeyDown += LstCountryFilter_PreviewKeyDown;
+        btnTypeFilter.Click += BtnTypeFilter_Click;
+        btnTypeTrash.Click += BtnTypeTrash_Click;
 
         if (_config.UiItem.EnableDragDropSort)
         {
@@ -661,9 +664,12 @@ public partial class ProfilesView
             {
                 return;
             }
-            view.Filter = o => o is ProfileItemModel profile && CountryHint.Matches(profile.Country, _countryFilter);
+            view.Filter = o => o is ProfileItemModel profile
+                && CountryHint.Matches(profile.Country, _countryFilter)
+                && (_typeFilterChecked.Count == 0 || _typeFilterChecked.Contains(profile.ConfigType.ToString()));
             view.Refresh();
             btnCountryFilter.Foreground = _countryFilter.IsNullOrEmpty() ? CountryFunnelIdleBrush : CountryFunnelActiveBrush;
+            btnTypeFilter.Foreground = _typeFilterChecked.Count == 0 ? CountryFunnelIdleBrush : CountryFunnelActiveBrush;
         }
         catch (Exception ex)
         {
@@ -672,6 +678,71 @@ public partial class ProfilesView
     }
 
     #endregion CountryFilter
+
+    #region TypeFilter
+
+    private void BtnTypeFilter_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        RebuildTypeFilterItems();
+        popupTypeFilter.IsOpen = true;
+    }
+
+    private void RebuildTypeFilterItems()
+    {
+        var source = ViewModel?.ProfileItems;
+        var types = TypeFilterHelper.DistinctTypes(source ?? []);
+        lstTypeFilter.Items.Clear();
+        foreach (var type in types)
+        {
+            var check = new CheckBox
+            {
+                Content = type,
+                IsChecked = _typeFilterChecked.Contains(type),
+                Margin = new Thickness(0, 2, 0, 2),
+                Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xCD, 0xD6))
+            };
+            check.Checked += (_, _) => { _typeFilterChecked.Add(type); ApplyCountryFilter(); };
+            check.Unchecked += (_, _) => { _typeFilterChecked.Remove(type); ApplyCountryFilter(); };
+            lstTypeFilter.Items.Add(check);
+        }
+    }
+
+    private async void BtnTypeTrash_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        var checkedTypes = _typeFilterChecked.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (checkedTypes.Count == 0 || ViewModel is null)
+        {
+            return;
+        }
+        var targets = ViewModel.ProfileItems
+            .Where(t => checkedTypes.Contains(t.ConfigType.ToString()) && t.IndexId != _config.IndexId)
+            .ToList();
+        if (targets.Count == 0)
+        {
+            return;
+        }
+        var confirm = string.Format(ResUI.SpTypeFilterTrashConfirm, targets.Count, string.Join(", ", checkedTypes));
+        if (MessageBox.Show(confirm, Global.AppName, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+                var profiles = new List<ProfileItem>();
+        foreach (var target in targets)
+        {
+            var entity = await AppManager.Instance.GetProfileItem(target.IndexId);
+            if (entity != null)
+            {
+                profiles.Add(entity);
+            }
+        }
+        await ConfigHandler.RemoveServers(_config, profiles);
+        await ViewModel?.RefreshServers();
+        await ViewModel?.RefreshServers();
+    }
+
+    #endregion TypeFilter
 
     #region UI
 

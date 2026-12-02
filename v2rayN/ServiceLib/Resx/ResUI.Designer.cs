@@ -6844,6 +6844,21 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpCountryFilterAll", resourceCulture);
             }
         }
+        public static string SpTypeFilter {
+            get {
+                return ResourceManager.GetString("SpTypeFilter", resourceCulture);
+            }
+        }
+        public static string SpTypeFilterTrash {
+            get {
+                return ResourceManager.GetString("SpTypeFilterTrash", resourceCulture);
+            }
+        }
+        public static string SpTypeFilterTrashConfirm {
+            get {
+                return ResourceManager.GetString("SpTypeFilterTrashConfirm", resourceCulture);
+            }
+        }
         public static string SpKeepOnlyOkTip {
             get {
                 return ResourceManager.GetString("SpKeepOnlyOkTip", resourceCulture);

@@ -756,6 +756,17 @@
   <data name="SpCountryFilterAll" xml:space="preserve">
     <value>همهٔ کشورها</value>
   </data>
+
+  <data name="SpTypeFilter" xml:space="preserve">
+    <value>فیلتر بر اساس نوع</value>
+  </data>
+
+  <data name="SpTypeFilterTrashConfirm" xml:space="preserve">
+    <value>حذف {0} کانفیگ انواع انتخاب‌شده ({1})؟</value>
+  </data>
+  <data name="SpTypeFilterTrash" xml:space="preserve">
+    <value>حذف کانفیگ‌های انواع انتخاب‌شده</value>
+  </data>
   <data name="SpColTodayDown" xml:space="preserve">
     <value>دانلود ↓</value>
   </data>

@@ -104,15 +104,6 @@ dotnet publish ./v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj -c Release -r linux
 - [2dust/v2rayN](https://github.com/2dust/v2rayN) — the base project / پروژهٔ پایه
 - [patterniha/PattN](https://github.com/patterniha/PattN) — direct upstream (Iran presets, Aether core) / منبع مستقیم
 
-### Support the upstream author / حمایت از نویسندهٔ پروژهٔ اصلی
-
-If the upstream author's work helped you reach a free internet, consider supporting him / اگر کار نویسندهٔ پروژهٔ اصلی به شما اینترنت آزاد رساند، می‌توانید از او حمایت کنید:
-
-- `USDT (BEP20)`: 0x76a768B53Ca77B43086946315f0BDF21156bF424
-- `USDT (TRC20)`: TU5gKvKqcXPn8itp1DouBCwcqGHMemBm8o
-- `TON (TON)`: UQAc-mZB3y7uxWHKiMmq0ORZEYgycWDWZ4V1k73HsXvTJx-i
-- Telegram: @patterniha
-
 ## License / مجوز
 
 [GPL-3.0](LICENSE)

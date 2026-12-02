@@ -2838,6 +2838,17 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   <data name="SpCountryFilterAll" xml:space="preserve">
     <value>All countries</value>
   </data>
+
+  <data name="SpTypeFilter" xml:space="preserve">
+    <value>Filter by type</value>
+  </data>
+
+  <data name="SpTypeFilterTrashConfirm" xml:space="preserve">
+    <value>Remove {0} configs of the checked types ({1})?</value>
+  </data>
+  <data name="SpTypeFilterTrash" xml:space="preserve">
+    <value>Remove the checked types' configs</value>
+  </data>
   <data name="SpBunnyTestingPage" xml:space="preserve">
     <value>Bunny testing page {0}/{1} ({2} configs)</value>
   </data>
