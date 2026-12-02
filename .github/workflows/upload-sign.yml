@@ -63,7 +63,6 @@ jobs:
         file: dist/${{ inputs.file_pattern }}
         tag: ${{ inputs.release_tag }}
         release_name: v2rayNPlus v${{ inputs.release_tag }}
-        body: "."
         file_glob: true
         # PattN: a regular (non-prerelease) release so the app's default update check,
         # which resolves /releases/latest, finds it: GitHub excludes prereleases there,
@@ -77,7 +76,6 @@ jobs:
         file: dist/${{ inputs.file_pattern }}.sig
         tag: ${{ inputs.release_tag }}
         release_name: v2rayNPlus v${{ inputs.release_tag }}
-        body: "."
         file_glob: true
         prerelease: false
         overwrite: true
