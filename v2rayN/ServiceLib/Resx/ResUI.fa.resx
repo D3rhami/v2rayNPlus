@@ -759,6 +759,15 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(بدون) - مستقیم</value>
   </data>
+  <data name="SpPsiphonGroup" xml:space="preserve">
+    <value>سایفون</value>
+  </data>
+  <data name="SpPsiphonAuto" xml:space="preserve">
+    <value>سایفون - خودکار</value>
+  </data>
+  <data name="SpPsiphonRegion" xml:space="preserve">
+    <value>سایفون - {0}</value>
+  </data>
   <data name="SpNoActiveNode" xml:space="preserve">
     <value>هیچ نود فعالی انتخاب نشده - اول یک نود را در جدول انتخاب کنید و Enter را بزنید</value>
   </data>

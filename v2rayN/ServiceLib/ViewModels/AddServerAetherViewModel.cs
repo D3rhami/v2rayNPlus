@@ -1149,9 +1149,9 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         var current = CurrentRegion();
         var codes = _regions.Concat(current.Length > 0 ? [current] : []).Distinct(StringComparer.Ordinal).ToList();
         var comparer = StringComparer.Create(CultureInfo.CurrentUICulture, ignoreCase: true);
-        codes = codes.OrderBy(RegionName, comparer).ToList();
+        codes = codes.OrderBy(AetherLabels.RegionName, comparer).ToList();
         var labels = new List<string> { ResUI.TbAetherPsiphonRegionAny };
-        labels.AddRange(codes.Select(code => $"{RegionName(code)} ({code})"));
+        labels.AddRange(codes.Select(code => $"{AetherLabels.RegionName(code)} ({code})"));
         if (!codes.SequenceEqual(_regionCodes) || PsiphonRegionLabels == null || !labels.SequenceEqual(PsiphonRegionLabels))
         {
             _regionCodes = codes;
@@ -1165,61 +1165,9 @@ public partial class AddServerAetherViewModel : MyReactiveObject, ICloseable
         return KotlinText.Uppercase(KotlinText.Trim(PsiphonRegion ?? string.Empty));
     }
 
-    /// <summary>
-    /// The name of the country <paramref name="code" /> in the language of the app (PattNG getDisplayCountry(locale)): as
-    /// ICU names it within the display name of a culture of no language there, "Unknown language (Germany)", since
-    /// RegionInfo.DisplayName gives the country's own name under ICU whatever the language of the app. Its English name
-    /// where ICU names none, and the code where there is none at all.
-    /// </summary>
-    private static string RegionName(string code)
-    {
-        try
-        {
-            if (InParentheses(CultureInfo.GetCultureInfo("und-" + code).DisplayName) is { } named)
-            {
-                return named;
-            }
-        }
-        catch (ArgumentException)
-        {
-            // CultureNotFoundException: no culture of that region, or no ICU to name it.
-        }
-        try
-        {
-            var name = new RegionInfo(code).EnglishName;
-            return string.IsNullOrWhiteSpace(name) ? code : name;
-        }
-        catch (ArgumentException)
-        {
-            return code;
-        }
-    }
-
-    /// <summary>
-    /// The text inside the parentheses that end <paramref name="text" />, which may hold parentheses of their own, as
-    /// "Myanmar (Burma)" does; full-width ones as well, as Chinese writes them. Null where it does not end in any.
-    /// </summary>
     public static string? InParentheses(string? text)
     {
-        var end = (text ?? string.Empty).TrimEnd().Length - 1;
-        if (end < 0 || text![end] is not (')' or '\uFF09'))
-        {
-            return null;
-        }
-        var depth = 0;
-        for (var i = end; i >= 0; i--)
-        {
-            if (text[i] is ')' or '\uFF09')
-            {
-                depth++;
-            }
-            else if (text[i] is '(' or '\uFF08' && --depth == 0)
-            {
-                var inner = text[(i + 1)..end].Trim();
-                return inner.Length > 0 ? inner : null;
-            }
-        }
-        return null;
+        return AetherLabels.InParentheses(text);
     }
 
     private void OnUi(Action action)

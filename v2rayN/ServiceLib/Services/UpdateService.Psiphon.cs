@@ -28,6 +28,10 @@ public partial class UpdateService
             Utils.GetTempPath(Utils.GetGuid()),
             () => DateTime.UtcNow,
             ct: cancellationToken);
+        if (result.Outcome == PsiphonServersUpdateOutcome.Updated)
+        {
+            PsiphonGroupHandler.SyncInBackground(AppManager.Instance.Config);
+        }
         await UpdateFunc(result.Outcome == PsiphonServersUpdateOutcome.Updated, PsiphonServersMessage(result));
         return result;
     }

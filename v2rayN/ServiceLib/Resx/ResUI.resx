@@ -762,6 +762,15 @@
   <data name="SpNoneNode" xml:space="preserve">
     <value>(none) - direct</value>
   </data>
+  <data name="SpPsiphonGroup" xml:space="preserve">
+    <value>Psiphon</value>
+  </data>
+  <data name="SpPsiphonAuto" xml:space="preserve">
+    <value>Psiphon - Auto</value>
+  </data>
+  <data name="SpPsiphonRegion" xml:space="preserve">
+    <value>Psiphon - {0}</value>
+  </data>
   <data name="SpNoActiveNode" xml:space="preserve">
     <value>No active node - select a node in the table and press Enter first</value>
   </data>
