@@ -43,7 +43,7 @@ WINDOWS_PE_MACHINES = {
 MAX_ARCHIVE_ENTRIES = 10000
 MAX_EXPANDED_ARCHIVE_BYTES = 1024 * 1024 * 1024
 # PattN: release tags are x.y.z-P<n>
-VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-P[1-9][0-9]*)?$")
+VERSION_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.[0-9]+)?(-P[1-9][0-9]*)?$")
 REPOSITORY_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$")
 OFFICIAL_URL_RE = re.compile(
     r"^https://github\.com/[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+/releases/download/(?P<tag>[^/]+)/(?P<asset>[^/]+)$"

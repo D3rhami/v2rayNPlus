@@ -7,11 +7,14 @@ public class WebReleaseChannelTests
     [Test]
     public async Task OfficialReleaseTagsAreAcceptedAndLegacyWebTagsAreIgnored()
     {
-        var accepted = WebReleaseChannel.TryParseReleaseTag("7.25.3", out var version);
-        await accepted.Should().BeTrue();
-        await version.Should().BeEqualTo("7.25.3");
+        foreach (var official in new[] { "7.25.3", "0.0.1.02" })
+        {
+            var accepted = WebReleaseChannel.TryParseReleaseTag(official, out var version);
+            await accepted.Should().BeTrue();
+            await version.Should().BeEqualTo(official);
+        }
 
-        foreach (var legacy in new[] { "web-v7.25.3-web.1", "7.25.3-web.1", "v7.25.3", "7.25", "7.25.3.1", "", null })
+        foreach (var legacy in new[] { "web-v7.25.3-web.1", "7.25.3-web.1", "v7.25.3", "7.25", "", null })
         {
             var parsed = WebReleaseChannel.TryParseReleaseTag(legacy, out var parsedVersion);
             await parsed.Should().BeFalse();
@@ -23,9 +26,12 @@ public class WebReleaseChannelTests
     public async Task PattNReleaseTagsAreAccepted()
     {
         // PattN: releases are tagged x.y.z-P<n>
-        var accepted = WebReleaseChannel.TryParseReleaseTag("7.25.6-P35", out var version);
-        await accepted.Should().BeTrue();
-        await version.Should().BeEqualTo("7.25.6-P35");
+        foreach (var pattNTag in new[] { "7.25.6-P35", "0.0.1.02-P3" })
+        {
+            var accepted = WebReleaseChannel.TryParseReleaseTag(pattNTag, out var version);
+            await accepted.Should().BeTrue();
+            await version.Should().BeEqualTo(pattNTag);
+        }
 
         foreach (var invalid in new[] { "7.25.6-P", "7.25.6-P0", "7.25.6-P01", "7.25.6-p35", "7.25.6-P35-web.1", "v7.25.6-P35" })
         {

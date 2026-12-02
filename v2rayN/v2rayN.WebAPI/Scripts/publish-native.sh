@@ -34,7 +34,7 @@ web_version="${V2RAYN_WEB_VERSION:-0.0.0-dev}"
 web_repository="${V2RAYN_WEB_REPOSITORY:-${GITHUB_REPOSITORY:-D3rhami/v2rayNPlus}}"
 web_commit="${V2RAYN_WEB_COMMIT:-$(git -C "$repo_root" rev-parse HEAD 2>/dev/null || printf unknown)}"
 web_build_date="${V2RAYN_WEB_BUILD_DATE:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
-if [[ ! "$web_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+if [[ ! "$web_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.[0-9]+)?(-[0-9A-Za-z.-]+)?$ ]]; then
   printf 'Invalid Web version identity: %s\n' "$web_version" >&2
   exit 2
 fi

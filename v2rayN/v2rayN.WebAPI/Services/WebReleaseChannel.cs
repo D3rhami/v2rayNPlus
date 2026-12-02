@@ -50,6 +50,6 @@ internal static partial class WebReleaseChannel
     private static partial Regex RepositoryPattern();
 
     // PattN: release tags are x.y.z-P<n>; SemanticVersion ranks the revision above the bare version and numerically
-    [GeneratedRegex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-P[1-9][0-9]*)?$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(\\.[0-9]+)?(-P[1-9][0-9]*)?$", RegexOptions.CultureInvariant)]
     private static partial Regex ReleaseTagPattern();
 }

@@ -39,6 +39,8 @@ public class WebUpdatePackageStagerTests
             .Should().BeFalse();
         await WebUpdatePackageStager.IsUpdateAvailable("0.0.0-dev", "7.25.3", allowPrerelease: false)
             .Should().BeTrue();
+        await WebUpdatePackageStager.IsUpdateAvailable("0.0.1-regression", "0.0.1.02", allowPrerelease: false)
+            .Should().BeTrue();
         // Development identities are older than the official releases they track.
         await WebUpdatePackageStager.IsUpdateAvailable("7.25.3-dev.2", "7.25.3", allowPrerelease: true)
             .Should().BeTrue();
