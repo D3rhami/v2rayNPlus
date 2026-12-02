@@ -1415,6 +1415,64 @@ public static class ConfigHandler
         return GetDuplicateProfileItems(config, lstProfile).Count;
     }
 
+    public static async Task<int> RemoveDuplicateServersInSub(Config config, string subId)
+    {
+        if (subId.IsNullOrEmpty())
+        {
+            return 0;
+        }
+        var subItem = await AppManager.Instance.GetSubItem(subId);
+        if (subItem is null || !subItem.DeduplicateAfterUpdate)
+        {
+            return 0;
+        }
+        var lstProfile = await AppManager.Instance.ProfileItems(subId);
+        if (lstProfile is null || lstProfile.Count < 2)
+        {
+            return 0;
+        }
+
+        List<ProfileItem> lstKeep = [];
+        List<ProfileItem> lstRemove = [];
+        foreach (var item in lstProfile)
+        {
+            if (item.IsComplex())
+            {
+                lstKeep.Add(item);
+                continue;
+            }
+
+            var first = lstKeep.FirstOrDefault(t => CompareProfileItem(t, item, false));
+            if (first is null)
+            {
+                lstKeep.Add(item);
+                continue;
+            }
+
+            if (item.IndexId == config.IndexId && first.IndexId != config.IndexId)
+            {
+                lstKeep.Remove(first);
+                lstRemove.Add(first);
+                lstKeep.Add(item);
+            }
+            else
+            {
+                lstRemove.Add(item);
+            }
+        }
+
+        if (lstRemove.Count == 0)
+        {
+            return 0;
+        }
+
+        foreach (var item in lstRemove)
+        {
+            await SQLiteHelper.Instance.DeleteAsync(item);
+        }
+        return lstRemove.Count;
+    }
+
     private static List<ProfileItem> GetDuplicateProfileItems(Config config, List<ProfileItem> lstProfile)
     {
         List<ProfileItem> lstKeep = [];

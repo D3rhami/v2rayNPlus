@@ -554,7 +554,13 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("LvOverrideAddress", resourceCulture);
             }
         }
-        
+
+        public static string LvCountry {
+            get {
+                return ResourceManager.GetString("LvCountry", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 Override port 的本地化字符串。
         /// </summary>
@@ -6810,6 +6816,14 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("SpClearSelection", resourceCulture);
             }
         }
+        /// <summary>
+        ///   查找类似 Remove duplicate configs after update 的本地化字符串。
+        /// </summary>
+        public static string SpSubDeduplicate {
+            get {
+                return ResourceManager.GetString("SpSubDeduplicate", resourceCulture);
+            }
+        }
         public static string SpColTodayDown {
             get {
                 return ResourceManager.GetString("SpColTodayDown", resourceCulture);
@@ -6818,6 +6832,16 @@ namespace ServiceLib.Resx {
         public static string SpColTodayUp {
             get {
                 return ResourceManager.GetString("SpColTodayUp", resourceCulture);
+            }
+        }
+        public static string SpCountryFilter {
+            get {
+                return ResourceManager.GetString("SpCountryFilter", resourceCulture);
+            }
+        }
+        public static string SpCountryFilterAll {
+            get {
+                return ResourceManager.GetString("SpCountryFilterAll", resourceCulture);
             }
         }
         public static string SpKeepOnlyOkTip {

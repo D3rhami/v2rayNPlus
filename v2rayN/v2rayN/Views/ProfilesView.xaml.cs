@@ -2,6 +2,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using MaterialDesignThemes.Wpf;
+using ServiceLib.Helper;
 using v2rayN.Base;
 using Point = System.Windows.Point;
 
@@ -16,12 +17,18 @@ public partial class ProfilesView
     private double _chipDragStartOffset;
     private bool _chipDragActive;
     private bool _chipDragButtonPressed;
+    private string _countryFilter = string.Empty;
+    private bool _suppressCountryFilterSelection;
+    private static readonly Brush CountryFunnelIdleBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0xCD, 0xD6));
+    private static readonly Brush CountryFunnelActiveBrush = new SolidColorBrush(Color.FromRgb(0x7E, 0xC8, 0xFF));
 
     public ProfilesView()
     {
         InitializeComponent();
 
         _config = AppManager.Instance.Config;
+        CountryFunnelIdleBrush.Freeze();
+        CountryFunnelActiveBrush.Freeze();
 
         grpChipsHost.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
         grpScroller.PreviewMouseWheel += GrpScroller_PreviewMouseWheel;
@@ -37,6 +44,9 @@ public partial class ProfilesView
         lstProfiles.LoadingRow += LstProfiles_LoadingRow;
         menuSelectAll.Click += menuSelectAll_Click;
         menuClearSelection.Click += menuClearSelection_Click;
+        btnCountryFilter.Click += BtnCountryFilter_Click;
+        lstCountryFilter.SelectionChanged += LstCountryFilter_SelectionChanged;
+        lstCountryFilter.PreviewKeyDown += LstCountryFilter_PreviewKeyDown;
 
         if (_config.UiItem.EnableDragDropSort)
         {
@@ -50,6 +60,7 @@ public partial class ProfilesView
         this.WhenActivated(disposables =>
         {
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
+            ApplyCountryFilter();
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
             ViewModel!.RefreshServersRequested.AsObservable().Subscribe((RxVoid _) =>
             {
@@ -293,6 +304,10 @@ public partial class ProfilesView
         }
 
         var colName = ((MyDGTextColumn)colHeader.Column).ExName;
+        if (colName == "Country")
+        {
+            return;
+        }
         ViewModel?.SortServer(colName);
     }
 
@@ -568,6 +583,96 @@ public partial class ProfilesView
 
     #endregion Event
 
+    #region CountryFilter
+
+    private void BtnCountryFilter_Click(object sender, RoutedEventArgs e)
+    {
+        e.Handled = true;
+        RebuildCountryFilterItems();
+        popupCountryFilter.IsOpen = true;
+    }
+
+    private void RebuildCountryFilterItems()
+    {
+        var countries = new List<string> { ResUI.SpCountryFilterAll };
+        var source = ViewModel?.ProfileItems;
+        if (source != null)
+        {
+            countries.AddRange(CountryHint.DistinctCountries(source));
+        }
+        _suppressCountryFilterSelection = true;
+        try
+        {
+            lstCountryFilter.ItemsSource = countries;
+            lstCountryFilter.SelectedItem = _countryFilter.IsNullOrEmpty()
+                ? ResUI.SpCountryFilterAll
+                : countries.FirstOrDefault(t => t.Equals(_countryFilter, StringComparison.OrdinalIgnoreCase));
+        }
+        finally
+        {
+            _suppressCountryFilterSelection = false;
+        }
+    }
+
+    private void LstCountryFilter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_suppressCountryFilterSelection)
+        {
+            return;
+        }
+        var selected = lstCountryFilter.SelectedItem as string;
+        _countryFilter = selected.IsNullOrEmpty() || selected == ResUI.SpCountryFilterAll ? string.Empty : selected;
+        ApplyCountryFilter();
+        _suppressCountryFilterSelection = true;
+        try
+        {
+            lstCountryFilter.SelectedItem = null;
+        }
+        finally
+        {
+            _suppressCountryFilterSelection = false;
+        }
+        popupCountryFilter.IsOpen = false;
+    }
+
+    private void LstCountryFilter_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape)
+        {
+            return;
+        }
+        e.Handled = true;
+        _countryFilter = string.Empty;
+        ApplyCountryFilter();
+        popupCountryFilter.IsOpen = false;
+    }
+
+    private void ApplyCountryFilter()
+    {
+        try
+        {
+            var items = lstProfiles.ItemsSource;
+            if (items == null)
+            {
+                return;
+            }
+            var view = CollectionViewSource.GetDefaultView(items);
+            if (view == null)
+            {
+                return;
+            }
+            view.Filter = o => o is ProfileItemModel profile && CountryHint.Matches(profile.Country, _countryFilter);
+            view.Refresh();
+            btnCountryFilter.Foreground = _countryFilter.IsNullOrEmpty() ? CountryFunnelIdleBrush : CountryFunnelActiveBrush;
+        }
+        catch (Exception ex)
+        {
+            Logging.SaveLog(_tag, ex);
+        }
+    }
+
+    #endregion CountryFilter
+
     #region UI
 
     private void RestoreUI()
@@ -576,7 +681,7 @@ public partial class ProfilesView
         {
             string[] canonicalOrder =
             [
-                "ConfigType", "Remarks", "Port", "SubRemarks", "DelayVal",
+                "ConfigType", "Remarks", "Port", "Country", "SubRemarks", "DelayVal",
                 "TodayUp", "TodayDown",
                 "YouTubeStatus", "NetflixStatus", "GeminiStatus", "ChatGptStatus",
                 "Address", "Network", "StreamSecurity", "IpInfo",

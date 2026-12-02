@@ -111,6 +111,12 @@ public class SubscriptionHandler(
             Logging.SaveLog(result);
         }
 
+        var removed = await ConfigHandler.RemoveDuplicateServersInSub(_config, id);
+        if (removed > 0)
+        {
+            Logging.SaveLog($"RemoveDuplicateServersInSub: {hashCode}removed {removed}");
+        }
+
         // Update completion message
         await updateFunc?.Invoke(false, ret > 0
             ? $"{hashCode}{ResUI.MsgUpdateSubscriptionEnd}"

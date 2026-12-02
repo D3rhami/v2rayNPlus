@@ -183,6 +183,9 @@
   <data name="LvPort" xml:space="preserve">
     <value>پورت</value>
   </data>
+  <data name="LvCountry" xml:space="preserve">
+    <value>کشور</value>
+  </data>
   <data name="LvServiceType" xml:space="preserve">
     <value>نوع</value>
   </data>
@@ -743,6 +746,15 @@
   </data>
   <data name="SpClearSelection" xml:space="preserve">
     <value>لغو انتخاب</value>
+  </data>
+  <data name="SpSubDeduplicate" xml:space="preserve">
+    <value>حذف کانفیگ‌های تکراری پس از به‌روزرسانی</value>
+  </data>
+  <data name="SpCountryFilter" xml:space="preserve">
+    <value>فیلتر بر اساس کشور</value>
+  </data>
+  <data name="SpCountryFilterAll" xml:space="preserve">
+    <value>همهٔ کشورها</value>
   </data>
   <data name="SpColTodayDown" xml:space="preserve">
     <value>دانلود ↓</value>

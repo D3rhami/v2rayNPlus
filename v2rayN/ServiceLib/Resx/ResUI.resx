@@ -183,6 +183,9 @@
   <data name="LvPort" xml:space="preserve">
     <value>Port</value>
   </data>
+  <data name="LvCountry" xml:space="preserve">
+    <value>Country</value>
+  </data>
   <data name="LvServiceType" xml:space="preserve">
     <value>Type</value>
   </data>
@@ -746,6 +749,9 @@
   </data>
   <data name="SpClearSelection" xml:space="preserve">
     <value>Clear selection</value>
+  </data>
+  <data name="SpSubDeduplicate" xml:space="preserve">
+    <value>Remove duplicate configs after update</value>
   </data>
   <data name="SpColTodayDown" xml:space="preserve">
     <value>Download ↓</value>
@@ -2825,6 +2831,12 @@ The "Get Certificate" action may fail if a self-signed certificate is used or if
   </data>
   <data name="SpColChatGpt" xml:space="preserve">
     <value>ChatGPT</value>
+  </data>
+  <data name="SpCountryFilter" xml:space="preserve">
+    <value>Filter by country</value>
+  </data>
+  <data name="SpCountryFilterAll" xml:space="preserve">
+    <value>All countries</value>
   </data>
   <data name="SpBunnyTestingPage" xml:space="preserve">
     <value>Bunny testing page {0}/{1} ({2} configs)</value>

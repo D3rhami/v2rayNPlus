@@ -42,4 +42,6 @@ public class SubItem
     public int? OverridePort { get; set; }
 
     public string? PreResolver { get; set; }
+
+    public bool DeduplicateAfterUpdate { get; set; } = true;
 }

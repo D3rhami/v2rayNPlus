@@ -182,6 +182,23 @@
                 </DockPanel>
 
                 <TextBlock
+                    Grid.Row="4"
+                    Grid.Column="0"
+                    Margin="{StaticResource Margin4}"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource ToolbarTextBlock}"
+                    Text="{x:Static resx:ResUI.SpSubDeduplicate}" />
+                <CheckBox
+                    x:Name="chkDeduplicate"
+                    Grid.Row="4"
+                    Grid.Column="1"
+                    Margin="{StaticResource Margin4}"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="{x:Static resx:ResUI.SpSubDeduplicate}"
+                    ToolTip="{x:Static resx:ResUI.SpSubDeduplicate}" />
+
+                <TextBlock
                     Grid.Row="5"
                     Grid.Column="0"
                     Margin="{StaticResource Margin4}"
