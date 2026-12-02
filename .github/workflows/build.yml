@@ -24,7 +24,7 @@ jobs:
     name: build x64 arm64
     strategy:
       matrix:
-        arch: [ x64, arm64 ]
+        arch: ${{ fromJSON(inputs.target == 'macos' && '["x64"]' || '["x64", "arm64"]') }}
     runs-on: |-
       ${{
         case(
@@ -52,6 +52,11 @@ jobs:
             inputs.target == 'linux', (matrix.arch == 'arm64' && '-p:LinkerFlavor=lld -p:ObjCopyName=llvm-objcopy' || ''),
             ''
           )
+        }}
+      Target: ${{ inputs.target }}
+      Arches: |-
+        ${{
+          inputs.target == 'macos' && 'x64 arm64' || matrix.arch
         }}
 
     steps:
@@ -116,37 +121,72 @@ jobs:
     - name: Set OUTPUT Environment Variable
       shell: bash
       run: |
-        RAW_PATH="${{ github.workspace }}/${{ matrix.arch }}${{ inputs.isAot && '-aot' || '' }}"
-        echo "OUTPUT=${RAW_PATH//\\//}" >> "$GITHUB_ENV"
+        RAW_PATH="${{ github.workspace }}"
+        echo "OUTPUT_ROOT=${RAW_PATH//\\//}" >> "$GITHUB_ENV"
 
     - name: Build AmazTool
       shell: bash
       working-directory: ./v2rayN
-      run: dotnet publish ./AmazTool/AmazTool.csproj -c Release -r $RID -p:SelfContained=true -p:PublishTrimmed=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} ${Version:+-p:Version=$Version} -o ${{ env.OUTPUT }}
+      run: |
+        for arch in $Arches; do
+          rid="$RID"
+          if [ "$Target" = "macos" ]; then
+            rid="osx-$arch"
+          fi
+          output="$OUTPUT_ROOT/$arch${{ inputs.isAot && '-aot' || '' }}"
+          dotnet publish ./AmazTool/AmazTool.csproj -c Release -r $rid -p:SelfContained=true -p:PublishTrimmed=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} ${Version:+-p:Version=$Version} -o "$output"
+        done
 
     - name: Build v2rayN WPF
       shell: bash
       if: inputs.project == './v2rayN/v2rayN.csproj'
       working-directory: ./v2rayN
-      run: dotnet publish $Project -c Release -r $RID -p:SelfContained=true $ExtOpt ${Version:+-p:Version=$Version} -o ${{ env.OUTPUT }}
+      run: |
+        for arch in $Arches; do
+          rid="$RID"
+          if [ "$Target" = "macos" ]; then
+            rid="osx-$arch"
+          fi
+          output="$OUTPUT_ROOT/$arch${{ inputs.isAot && '-aot' || '' }}"
+          dotnet publish $Project -c Release -r $rid -p:SelfContained=true $ExtOpt ${Version:+-p:Version=$Version} -o "$output"
+        done
 
     - name: Build v2rayN Avalonia
       shell: bash
       if: inputs.project == './v2rayN.Desktop/v2rayN.Desktop.csproj'
       working-directory: ./v2rayN
-      run: dotnet publish $Project -c Release -r $RID -p:SelfContained=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} ${Version:+-p:Version=$Version} -o ${{ env.OUTPUT }}
+      run: |
+        for arch in $Arches; do
+          rid="$RID"
+          if [ "$Target" = "macos" ]; then
+            rid="osx-$arch"
+          fi
+          output="$OUTPUT_ROOT/$arch${{ inputs.isAot && '-aot' || '' }}"
+          dotnet publish $Project -c Release -r $rid -p:SelfContained=true $ExtOpt ${{ env.DOTNET_AOT_ARG }} ${Version:+-p:Version=$Version} -o "$output"
+        done
 
     - name: Remove Debug Symbols
       shell: bash
       run: |
-        find ${{ env.OUTPUT }} -type f -name '*.pdb' -delete
-        find ${{ env.OUTPUT }} -type f -name '*.debug' -delete
-        find ${{ env.OUTPUT }} -type f -name '*.dbg' -delete
-        find ${{ env.OUTPUT }} -type f -name '*.sym' -delete
-        find ${{ env.OUTPUT }} -name '*.dSYM' -exec rm -rf {} +
+        for arch in $Arches; do
+          output="$OUTPUT_ROOT/$arch${{ inputs.isAot && '-aot' || '' }}"
+          find "$output" -type f -name '*.pdb' -delete
+          find "$output" -type f -name '*.debug' -delete
+          find "$output" -type f -name '*.dbg' -delete
+          find "$output" -type f -name '*.sym' -delete
+          find "$output" -name '*.dSYM' -exec rm -rf {} +
+        done
 
-    - name: Upload build artifacts
+    - name: Upload build artifacts x64
+      if: contains(env.Arches, 'x64')
       uses: actions/upload-artifact@v7
       with:
-        name: ${{ matrix.arch }}${{ inputs.isAot && '-aot' || '' }}
-        path: ${{ env.OUTPUT }}
+        name: x64${{ inputs.isAot && '-aot' || '' }}
+        path: ${{ env.OUTPUT_ROOT }}/x64${{ inputs.isAot && '-aot' || '' }}
+
+    - name: Upload build artifacts arm64
+      if: contains(env.Arches, 'arm64')
+      uses: actions/upload-artifact@v7
+      with:
+        name: arm64${{ inputs.isAot && '-aot' || '' }}
+        path: ${{ env.OUTPUT_ROOT }}/arm64${{ inputs.isAot && '-aot' || '' }}

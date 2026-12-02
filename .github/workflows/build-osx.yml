@@ -51,42 +51,47 @@ jobs:
     name: package and release macOS dmg
     if: inputs.release_tag != ''
     needs: build
-    strategy:
-      matrix:
-        arch: [ x64, arm64 ]
     runs-on: macos-15
-    env:
-      Arch: |-
-        ${{
-          case(
-            matrix.arch == 'x64', '64',
-            matrix.arch
-          ) 
-        }} 
     steps:
     - name: Checkout
       uses: actions/checkout@v7
 
-    - name: Restore build artifacts
+    - name: Restore x64 build artifacts
       uses: actions/download-artifact@v8
       with:
-        name: ${{ matrix.arch }}
-        path: v2rayNPlus-macos-${{ env.Arch }}
-    
+        name: x64
+        path: v2rayNPlus-macos-64
+
+    - name: Restore arm64 build artifacts
+      uses: actions/download-artifact@v8
+      with:
+        name: arm64
+        path: v2rayNPlus-macos-arm64
+
     - name: Setup create-dmg
       run: brew install create-dmg
 
     - name: Ensure script permissions
       run: chmod 755 package-osx.sh
 
-    - name: Package dmg
-      run: ./package-osx.sh macos-$Arch v2rayNPlus-macos-$Arch ${{ inputs.release_tag }}
+    - name: Package x64 dmg
+      run: ./package-osx.sh macos-64 v2rayNPlus-macos-64 ${{ inputs.release_tag }}
 
-    - name: Upload dmg artifact
+    - name: Package arm64 dmg
+      run: ./package-osx.sh macos-arm64 v2rayNPlus-macos-arm64 ${{ inputs.release_tag }}
+
+    - name: Upload x64 dmg artifact
       uses: actions/upload-artifact@v7
       with:
-        name: release-dmg-${{ matrix.arch }}
-        path: v2rayNPlus*.dmg
+        name: release-dmg-x64
+        path: v2rayNPlus-macos-64*.dmg
+        if-no-files-found: error
+
+    - name: Upload arm64 dmg artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: release-dmg-arm64
+        path: v2rayNPlus-macos-arm64*.dmg
         if-no-files-found: error
 
   release-dmg:
