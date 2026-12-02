@@ -1,3 +1,5 @@
+<img src="v2rayN/v2rayN.Desktop/Assets/v2rayNPlus-logo.png" width="80" alt="v2rayNPlus" align="left" />
+
 # v2rayNPlus
 
 ### یک کلاینت گرافیکی برای ویندوز، لینوکس و مک‌او‌اس — A GUI client for Windows, Linux and macOS. Supports [Xray](https://github.com/XTLS/Xray-core), [sing-box](https://github.com/SagerNet/sing-box), [mihomo](https://github.com/MetaCubeX/mihomo) and [Aether](https://github.com/patterniha/Aether)
@@ -9,6 +11,8 @@
 [![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/D3rhami/v2rayNPlus)
 [![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/D3rhami/v2rayNPlus)
 [![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/D3rhami/v2rayNPlus)
+
+<br clear="left" />
 
 ---
 
