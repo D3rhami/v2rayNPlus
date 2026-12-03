@@ -5,6 +5,7 @@ public class ProfileExManagerCountryTests
     [Test]
     public async Task SetTestCountryStoresAValidCode()
     {
+        SQLiteHelper.Instance.CreateTable<ProfileExItem>();
         var manager = new ProfileExManager();
         var id = Guid.NewGuid().ToString("N");
         try
@@ -29,6 +30,7 @@ public class ProfileExManagerCountryTests
     [Arguments("unknown")]
     public async Task SetTestCountryIgnoresValuesThatAreNotIsoCodes(string value)
     {
+        SQLiteHelper.Instance.CreateTable<ProfileExItem>();
         var manager = new ProfileExManager();
         var id = Guid.NewGuid().ToString("N");
         manager.SetTestCountry(id, value);
@@ -40,6 +42,7 @@ public class ProfileExManagerCountryTests
     [Test]
     public async Task TheLatestValidCountryReplacesTheEarlierOne()
     {
+        SQLiteHelper.Instance.CreateTable<ProfileExItem>();
         var manager = new ProfileExManager();
         var id = Guid.NewGuid().ToString("N");
         try
