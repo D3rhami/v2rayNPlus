@@ -26,4 +26,41 @@ public class SemanticVersionTests
         await version.ToStandardVersionString("v").Should().BeEqualTo("v7.24.9-P2");
         await version.Equals(new SemanticVersion("7.24.9-P2")).Should().BeTrue();
     }
+
+    [Test]
+    [Arguments("0.0.1.03", "0.0.1.02")]
+    [Arguments("0.0.2.01", "0.0.1.99")]
+    [Arguments("0.0.1.02", "0.0.1")]
+    public async Task FourSegmentVersions_CompareByTheFourthSegment(string greater, string lesser)
+    {
+        var greaterVersion = new SemanticVersion(greater);
+        var lesserVersion = new SemanticVersion(lesser);
+
+        await (greaterVersion > lesserVersion).Should().BeTrue();
+        await (greaterVersion.Equals(new SemanticVersion(lesser))).Should().BeFalse();
+    }
+
+    [Test]
+    public async Task EqualFourSegmentVersions_AreEqualAndNotNewer()
+    {
+        var remote = new SemanticVersion("0.0.1.02");
+        var installed = new SemanticVersion("0.0.1.02");
+
+        await (remote <= installed).Should().BeTrue();
+        await (remote > installed).Should().BeFalse();
+        await remote.Equals(installed).Should().BeTrue();
+    }
+
+    [Test]
+    public async Task ToStandardVersionString_ShowsTheFourthSegmentOnlyWhenPresent()
+    {
+        await new SemanticVersion("0.0.2.03").ToStandardVersionString("v").Should().BeEqualTo("v0.0.2.3");
+        await new SemanticVersion("7.24.9").ToStandardVersionString("v").Should().BeEqualTo("v7.24.9");
+    }
+
+    [Test]
+    public async Task ToString_KeepsTheOriginalTagText()
+    {
+        await new SemanticVersion("0.0.2.03").ToString().Should().BeEqualTo("0.0.2.03");
+    }
 }
