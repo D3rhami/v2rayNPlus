@@ -10,6 +10,8 @@ internal class IPAPIInfo
     public string? country_name { get; set; }
     public string? country_code { get; set; }
     public string? countryCode { get; set; }
+    public string? country_iso { get; set; }
+    public string? cc { get; set; }
     public LocationInfo? location { get; set; }
 }
 

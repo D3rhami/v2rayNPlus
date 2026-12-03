@@ -262,6 +262,19 @@ public class ProfileExManager
         IndexIdEnqueue(indexId);
     }
 
+    public void SetTestCountry(string indexId, string country)
+    {
+        var code = CountryHint.Normalize(country);
+        if (code.IsNullOrEmpty())
+        {
+            return;
+        }
+        var profileEx = GetProfileExItem(indexId);
+
+        profileEx.Country = code;
+        IndexIdEnqueue(indexId);
+    }
+
     public void SetTestUnblock(string indexId, UnblockNodeResult result)
     {
         var unblockItem = new UnblockItem()

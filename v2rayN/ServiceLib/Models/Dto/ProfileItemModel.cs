@@ -14,7 +14,8 @@ public partial class ProfileItemModel : ReactiveObject
     public string SubRemarks { get; set; }
     public int Sort { get; set; }
 
-    public string Country => CountryHint.From(Remarks, Address);
+    [Reactive]
+    public partial string Country { get; set; } = string.Empty;
 
     [Reactive]
     public partial int Delay { get; set; }

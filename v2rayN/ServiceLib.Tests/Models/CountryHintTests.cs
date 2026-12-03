@@ -67,12 +67,22 @@ public class CountryHintTests
     }
 
     [Test]
-    public async Task ProfileItemModelCountryUsesRemarksThenAddress()
+    public async Task ProfileItemModelCountryComesOnlyFromTheDetectedValue()
     {
-        await Profile(remarks: "Prod - DE").Country.Should().BeEqualTo("DE");
-        await Profile(remarks: "mystery node", address: "jp.example.com").Country.Should().BeEqualTo("JP");
-        await Profile(address: "nl.example.com").Country.Should().BeEqualTo("NL");
+        await new ProfileItemModel { Remarks = "Prod - DE", Address = "nl.example.com", Country = "JP" }.Country.Should().BeEqualTo("JP");
         await Profile().Country.Should().BeEqualTo(string.Empty);
+    }
+
+    [Test]
+    public async Task NormalizeAcceptsOnlyKnownUppercaseIsoCodes()
+    {
+        await CountryHint.Normalize("NL").Should().BeEqualTo("NL");
+        await CountryHint.Normalize(" nl ").Should().BeEqualTo("NL");
+        await CountryHint.Normalize("T1").Should().BeEqualTo(string.Empty);
+        await CountryHint.Normalize("XX").Should().BeEqualTo(string.Empty);
+        await CountryHint.Normalize("KZ1").Should().BeEqualTo(string.Empty);
+        await CountryHint.Normalize("").Should().BeEqualTo(string.Empty);
+        await CountryHint.Normalize(null).Should().BeEqualTo(string.Empty);
     }
 
     [Test]
@@ -80,12 +90,12 @@ public class CountryHintTests
     {
         var items = new List<ProfileItemModel>
         {
-            Profile(remarks: "US_1"),
-            Profile(remarks: "node - DE"),
-            Profile(remarks: "US_2"),
-            Profile(remarks: "plain"),
-            Profile(remarks: "(JP)"),
-            Profile(),
+            new() { Remarks = "US_1", Country = "US" },
+            new() { Remarks = "node - DE", Country = "DE" },
+            new() { Remarks = "US_2", Country = "US" },
+            new() { Remarks = "plain" },
+            new() { Remarks = "(JP)", Country = "JP" },
+            new() { Remarks = "bogus", Country = "T1" },
         };
         var countries = CountryHint.DistinctCountries(items);
         await countries.Should().HaveCount(3);

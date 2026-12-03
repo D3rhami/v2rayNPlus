@@ -25,6 +25,17 @@ public static class CountryHint
     private static readonly Regex RemarkTokenSplitRegex = new("[^A-Za-z]+", RegexOptions.Compiled);
     private static readonly Regex AddressLabelSplitRegex = new("[^A-Za-z0-9]+", RegexOptions.Compiled);
     private static readonly Regex RemarkTokenRegex = new("^[A-Z]{2}$|^[A-Z]{2}[0-9]{1,3}$", RegexOptions.Compiled);
+    private static readonly Regex Iso2Regex = new("^[A-Z]{2}$", RegexOptions.Compiled);
+
+    public static string Normalize(string? value)
+    {
+        if (value.IsNullOrEmpty())
+        {
+            return string.Empty;
+        }
+        var code = value.Trim().ToUpperInvariant();
+        return Iso2Regex.IsMatch(code) && Iso2Codes.Contains(code) ? code : string.Empty;
+    }
 
     public static string From(string? remarks, string? address)
     {
@@ -109,7 +120,7 @@ public static class CountryHint
     public static List<string> DistinctCountries(IEnumerable<ProfileItemModel> items)
     {
         return items
-            .Select(t => t.Country)
+            .Select(t => Normalize(t.Country))
             .Where(t => !t.IsNullOrEmpty())
             .Distinct()
             .OrderBy(t => t, StringComparer.Ordinal)

@@ -7,6 +7,7 @@ public enum EServerColName
     Remarks,
     Address,
     Port,
+    Country,
     Network,
     StreamSecurity,
     SubRemarks,

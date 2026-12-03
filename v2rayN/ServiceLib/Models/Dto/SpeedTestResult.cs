@@ -10,5 +10,7 @@ public class SpeedTestResult
 
     public string? IpInfo { get; set; }
 
+    public string? Country { get; set; }
+
     public ServiceLib.Services.Unblock.UnblockNodeResult? Unblock { get; set; }
 }

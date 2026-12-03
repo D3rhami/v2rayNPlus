@@ -711,6 +711,10 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             nodeResult.PredictedLockChatGpt = Unblock.CountryLockLists.IsChatGptLocked(exitCountry);
 
             ProfileExManager.Instance.SetTestUnblock(it.IndexId, nodeResult);
+            if (ExitCountryProbe.IsWithinGate(latencyMedian))
+            {
+                ProfileExManager.Instance.SetTestCountry(it.IndexId, exitCountry ?? string.Empty);
+            }
             await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = latencyMedian.ToString(), Unblock = nodeResult });
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -885,6 +889,16 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
             await UpdateFunc(it.IndexId, responseTime.ToString());
 
+            if (ExitCountryProbe.IsWithinGate(responseTime))
+            {
+                var country = await ExitCountryProbe.ResolveWithBudgetAsync(client, ct);
+                if (country.IsNotEmpty())
+                {
+                    ProfileExManager.Instance.SetTestCountry(it.IndexId, country);
+                    await UpdateCountryFunc(it.IndexId, country);
+                }
+            }
+
             if (!_config.UiItem.HideColumnIpInfo && responseTime > 0)
             {
                 using var downloadHandle = new DownloadService
@@ -1042,6 +1056,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         await _updateFunc?.Invoke(new() { IndexId = indexId, IpInfo = ip });
     }
 
+    private async Task UpdateCountryFunc(string indexId, string country)
+    {
+        await _updateFunc?.Invoke(new() { IndexId = indexId, Country = country });
+    }
+
     #region PattN: Aether
 
     private readonly AetherDelayTester? _aetherTester;
@@ -1133,6 +1152,17 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             try
             {
                 await ShowAetherIpInfo(it, delay, webProxy, token);
+                if (ExitCountryProbe.IsWithinGate(delay))
+                {
+                    using var exitHandler = HttpClientHelper.CreateProxySocketsHttpHandler(webProxy, new());
+                    using var exitClient = new HttpClient(exitHandler, false);
+                    var country = await ExitCountryProbe.ResolveWithBudgetAsync(exitClient, token);
+                    if (country.IsNotEmpty())
+                    {
+                        ProfileExManager.Instance.SetTestCountry(it.IndexId, country);
+                        await UpdateCountryFunc(it.IndexId, country);
+                    }
+                }
                 if (withSpeedTest)
                 {
                     if (delay > 0)

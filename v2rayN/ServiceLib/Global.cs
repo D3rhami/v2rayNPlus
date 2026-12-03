@@ -890,10 +890,16 @@ public class Global
 
     public static readonly List<string> IPAPIUrls =
     [
+        @"http://ip-api.com/json/?fields=status,countryCode,query",
+        @"https://ipwho.is/",
         @"https://api.ip.sb/geoip",
-        @"https://api-ipv4.ip.sb/geoip",
-        @"https://api-ipv6.ip.sb/geoip",
-        @"https://api.ipapi.is",
+        @""
+    ];
+
+    public static readonly List<string> ExitCountryApiUrls =
+    [
+        @"http://ip-api.com/json/?fields=status,countryCode,query",
+        @"https://ipwho.is/",
         @""
     ];
 

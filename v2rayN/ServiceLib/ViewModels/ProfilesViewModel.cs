@@ -403,6 +403,14 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             item.IpInfo = result.IpInfo ?? string.Empty;
         }
+        if (result.Country.IsNotEmpty())
+        {
+            var code = CountryHint.Normalize(result.Country);
+            if (code.IsNotEmpty())
+            {
+                item.Country = code;
+            }
+        }
         if (result.Unblock != null)
         {
             var unblock = result.Unblock;
@@ -671,6 +679,7 @@ public partial class ProfilesViewModel : MyReactiveObject
                         DelayVal = t33?.Delay != 0 ? $"{t33?.Delay}" : string.Empty,
                         SpeedVal = t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
                         IpInfo = t33?.IpInfo ?? string.Empty,
+                        Country = CountryHint.Normalize(t33?.Country),
                         TodayDown = string.Empty,
                         TodayUp = string.Empty,
                         TotalDown = t22 == null ? "" : Utils.HumanFy(t22.TotalDown),

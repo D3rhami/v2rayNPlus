@@ -307,10 +307,6 @@ public partial class ProfilesView
         }
 
         var colName = ((MyDGTextColumn)colHeader.Column).ExName;
-        if (colName == "Country")
-        {
-            return;
-        }
         ViewModel?.SortServer(colName);
     }
 
