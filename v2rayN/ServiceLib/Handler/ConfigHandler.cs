@@ -1213,6 +1213,7 @@ public static class ConfigHandler
                               Speed = t33?.Speed ?? 0,
                               Sort = t33?.Sort ?? 0,
                               IpInfo = t33?.IpInfo ?? string.Empty,
+                              Country = CountryHint.Normalize(t33?.Country),
                               YouTubeStatus = t44?.YouTubeStatus ?? 0,
                               NetflixStatus = t44?.NetflixStatus ?? 0,
                               GeminiStatus = t44?.GeminiStatus ?? 0,
@@ -1233,6 +1234,7 @@ public static class ConfigHandler
                 EServerColName.Remarks => lstProfile.OrderBy(t => t.Remarks).ToList(),
                 EServerColName.Address => lstProfile.OrderBy(t => t.Address).ToList(),
                 EServerColName.Port => lstProfile.OrderBy(t => t.Port).ToList(),
+                EServerColName.Country => lstProfile.OrderBy(t => t.Country).ThenBy(t => t.Remarks).ToList(),
                 EServerColName.Network => lstProfile.OrderBy(t => t.Network).ToList(),
                 EServerColName.StreamSecurity => lstProfile.OrderBy(t => t.StreamSecurity).ToList(),
                 EServerColName.DelayVal => lstProfile.OrderBy(t => t.Delay).ToList(),
@@ -1258,6 +1260,7 @@ public static class ConfigHandler
                 EServerColName.Remarks => lstProfile.OrderByDescending(t => t.Remarks).ToList(),
                 EServerColName.Address => lstProfile.OrderByDescending(t => t.Address).ToList(),
                 EServerColName.Port => lstProfile.OrderByDescending(t => t.Port).ToList(),
+                EServerColName.Country => lstProfile.OrderByDescending(t => t.Country).ThenByDescending(t => t.Remarks).ToList(),
                 EServerColName.Network => lstProfile.OrderByDescending(t => t.Network).ToList(),
                 EServerColName.StreamSecurity => lstProfile.OrderByDescending(t => t.StreamSecurity).ToList(),
                 EServerColName.DelayVal => lstProfile.OrderByDescending(t => t.Delay).ToList(),
@@ -2596,6 +2599,7 @@ public static class ConfigHandler
             item.RequestHeaders = subItem.RequestHeaders;
             item.Sort = subItem.Sort;
             item.Filter = subItem.Filter;
+            item.DeduplicateAfterUpdate = subItem.DeduplicateAfterUpdate;
             item.UpdateTime = subItem.UpdateTime;
             item.ConvertTarget = subItem.ConvertTarget;
             item.PrevProfile = subItem.PrevProfile;

@@ -4,142 +4,535 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:base="clr-namespace:v2rayN.Base"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:entities="clr-namespace:ServiceLib.Models.Entities;assembly=ServiceLib"
     xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:reactiveui="http://reactiveui.net"
     xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     Title="{x:Static resx:ResUI.menuSubSetting}"
-    Width="1000"
-    Height="700"
+    Width="1080"
+    Height="680"
     x:TypeArguments="vms:SubSettingViewModel"
     ResizeMode="CanResize"
     ShowInTaskbar="False"
     Style="{StaticResource WindowGlobal}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
-    <materialDesign:DialogHost
-        materialDesign:TransitionAssist.DisableTransitions="True"
-        CloseOnClickAway="True"
-        Identifier="SubDialog"
-        Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
-        <DockPanel>
-            <ToolBarTray DockPanel.Dock="Top">
-                <ToolBar
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    ClipToBounds="True"
-                    Style="{StaticResource MaterialDesignToolBar}">
-                    <Button x:Name="menuSubAdd">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Margin="{StaticResource MarginRight8}"
-                                VerticalAlignment="Center"
-                                Kind="Plus" />
-                            <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubAdd}" />
-                        </StackPanel>
-                    </Button>
-                    <Separator />
-                    <Button x:Name="menuSubDelete">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Margin="{StaticResource MarginRight8}"
-                                VerticalAlignment="Center"
-                                Kind="Delete" />
-                            <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubDelete}" />
-                        </StackPanel>
-                    </Button>
-                    <Separator />
-                    <Button x:Name="menuSubEdit">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Margin="{StaticResource MarginRight8}"
-                                VerticalAlignment="Center"
-                                Kind="Edit" />
-                            <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubEdit}" />
-                        </StackPanel>
-                    </Button>
-                    <Separator />
-                    <Button x:Name="menuSubShare">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Margin="{StaticResource MarginRight8}"
-                                VerticalAlignment="Center"
-                                Kind="QrcodePlus" />
-                            <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuSubShare}" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="menuClose" IsCancel="True">
-                        <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon
-                                Margin="{StaticResource MarginRight8}"
-                                VerticalAlignment="Center"
-                                Kind="Close" />
-                            <TextBlock Style="{StaticResource ToolbarTextBlock}" Text="{x:Static resx:ResUI.menuClose}" />
-                        </StackPanel>
-                    </Button>
-                </ToolBar>
-            </ToolBarTray>
+    <Window.Resources>
+        <SolidColorBrush x:Key="SubCardBg" Color="#1E2228" />
+        <SolidColorBrush x:Key="SubCardBorder" Color="#2E323A" />
+        <SolidColorBrush x:Key="SubHeadBg" Color="#17191E" />
+        <SolidColorBrush x:Key="SubHeadText" Color="#8B93A1" />
+        <SolidColorBrush x:Key="SubRowBorder" Color="#23262D" />
+        <SolidColorBrush x:Key="SubTextDim" Color="#8B93A1" />
+        <SolidColorBrush x:Key="SubAccentBlue" Color="#5B9BFF" />
+        <SolidColorBrush x:Key="SubAccentGreen" Color="#10B981" />
+        <SolidColorBrush x:Key="SubSwitchOff" Color="#3A4048" />
+        <SolidColorBrush x:Key="SubThumb" Color="#E8EAED" />
 
-            <DataGrid
-                x:Name="lstSubscription"
-                AutoGenerateColumns="False"
-                BorderThickness="1"
-                CanUserAddRows="False"
-                CanUserResizeRows="False"
-                CanUserSortColumns="False"
-                EnableRowVirtualization="True"
-                GridLinesVisibility="All"
-                HeadersVisibility="Column"
-                IsReadOnly="True"
-                Style="{StaticResource DefDataGrid}">
-                <DataGrid.ContextMenu>
-                    <ContextMenu Style="{StaticResource DefContextMenu}">
-                        <MenuItem
-                            x:Name="menuSubAdd2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubAdd}" />
-                        <MenuItem
-                            x:Name="menuSubDelete2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubDelete}" />
-                        <MenuItem
-                            x:Name="menuSubEdit2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubEdit}" />
-                        <MenuItem
-                            x:Name="menuSubShare2"
-                            Height="{StaticResource MenuItemHeight}"
-                            Header="{x:Static resx:ResUI.menuSubShare}" />
-                    </ContextMenu>
-                </DataGrid.ContextMenu>
-                <DataGrid.Columns>
-                    <DataGridTextColumn
-                        Width="*"
-                        Binding="{Binding Remarks}"
-                        Header="{x:Static resx:ResUI.LvRemarks}" />
-                    <DataGridTextColumn
-                        Width="*"
-                        Binding="{Binding Url}"
-                        Header="{x:Static resx:ResUI.LvUrl}" />
-                    <DataGridCheckBoxColumn
-                        Width="100"
-                        Binding="{Binding Enabled}"
-                        Header="{x:Static resx:ResUI.LvEnabled}" />
-                    <DataGridTextColumn
-                        Width="150"
-                        Binding="{Binding AutoUpdateInterval}"
-                        Header="{x:Static resx:ResUI.LvAutoUpdateInterval}" />
-                    <DataGridTextColumn
-                        Width="150"
-                        Binding="{Binding UserAgent}"
-                        Header="{x:Static resx:ResUI.LvUserAgent}" />
-                    <DataGridTextColumn
-                        Width="80"
-                        Binding="{Binding Sort}"
-                        Header="{x:Static resx:ResUI.LvSort}" />
-                </DataGrid.Columns>
-            </DataGrid>
-        </DockPanel>
-    </materialDesign:DialogHost>
+        <Style x:Key="SubHeaderBtn" TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Background" Value="#262B34" />
+            <Setter Property="BorderBrush" Value="#2E323A" />
+            <Setter Property="Foreground" Value="#C8CDD6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="17,11" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#30353F" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1B1E24" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style
+            x:Key="SubPrimaryBtn"
+            BasedOn="{StaticResource SubHeaderBtn}"
+            TargetType="Button">
+            <Setter Property="Height" Value="40" />
+            <Setter Property="Background" Value="#2F6FDE" />
+            <Setter Property="BorderBrush" Value="#2F6FDE" />
+            <Setter Property="Foreground" Value="#0A0A0A" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="7"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#4481F0" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2459B4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SubHeadTextBlock" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource SubHeadText}" />
+        </Style>
+
+        <Style x:Key="SubIconButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            x:Name="bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="5"
+                            Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2A2F38" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SubSwitchBlue" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid Width="36" Height="20">
+                            <Border
+                                x:Name="track"
+                                Background="#3A4048"
+                                BorderBrush="#4A5160"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                SnapsToDevicePixels="True" />
+                            <Ellipse
+                                x:Name="thumb"
+                                Width="14"
+                                Height="14"
+                                Margin="2,0,0,0"
+                                HorizontalAlignment="Left"
+                                Fill="#E8EAED" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="#5B9BFF" />
+                                <Setter TargetName="track" Property="BorderBrush" Value="{x:Null}" />
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SubSwitchGreen" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid Width="36" Height="20">
+                            <Border
+                                x:Name="track"
+                                Background="#3A4048"
+                                BorderBrush="#4A5160"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                SnapsToDevicePixels="True" />
+                            <Ellipse
+                                x:Name="thumb"
+                                Width="14"
+                                Height="14"
+                                Margin="2,0,0,0"
+                                HorizontalAlignment="Left"
+                                Fill="#E8EAED" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="#10B981" />
+                                <Setter TargetName="track" Property="BorderBrush" Value="{x:Null}" />
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,2,0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SubRowListBoxItem" TargetType="ListBoxItem">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border
+                            x:Name="rowBorder"
+                            Background="{TemplateBinding Background}"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="rowBorder" Property="Background" Value="#262B34" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="rowBorder" Property="Background" Value="#2A2F38" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14,10,14,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                Grid.Column="0"
+                VerticalAlignment="Center"
+                FontSize="15"
+                FontWeight="SemiBold"
+                Foreground="#E8EAED"
+                Text="{x:Static resx:ResUI.menuSubSetting}" />
+            <StackPanel
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="menuSubUpdateAll"
+                    Height="40"
+                    MinWidth="130"
+                    Margin="0,0,8,0"
+                    HorizontalContentAlignment="Center"
+                    Style="{StaticResource SubHeaderBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="13"
+                            Height="13"
+                            Margin="0,0,9,0"
+                            VerticalAlignment="Center"
+                            Foreground="#34D399"
+                            Kind="Refresh" />
+                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.SpSubUpdateAllBtn}" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    x:Name="menuSubAdd"
+                    Height="40"
+                    MinWidth="150"
+                    Margin="0,0,8,0"
+                    HorizontalContentAlignment="Center"
+                    Style="{StaticResource SubPrimaryBtn}">
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon
+                            Width="13"
+                            Height="13"
+                            Margin="0,0,9,0"
+                            VerticalAlignment="Center"
+                            Kind="Plus" />
+                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.SpSubAddBtn}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Border
+            Grid.Row="1"
+            Background="{StaticResource SubCardBg}"
+            BorderBrush="{StaticResource SubCardBorder}"
+            BorderThickness="1"
+            CornerRadius="10"
+            SnapsToDevicePixels="True">
+            <DockPanel>
+                <Border
+                    DockPanel.Dock="Top"
+                    Background="{StaticResource SubHeadBg}"
+                    BorderBrush="{StaticResource SubRowBorder}"
+                    BorderThickness="0,0,0,1">
+                    <Grid Height="46" Margin="12,0,10,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="52" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="205" />
+                            <ColumnDefinition Width="215" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="118" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SubHeadTextBlock}"
+                            Text="{x:Static resx:ResUI.LvSubOrderCol}" />
+                        <Border Grid.Column="1" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubHeadTextBlock}"
+                                Text="{x:Static resx:ResUI.LvSubEndpointCol}" />
+                        </Border>
+                        <Border Grid.Column="2" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubHeadTextBlock}"
+                                Text="{x:Static resx:ResUI.LvSubUpdateCol}" />
+                        </Border>
+                        <Border Grid.Column="3" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubHeadTextBlock}"
+                                Text="{x:Static resx:ResUI.LvSubDedupCol}" />
+                        </Border>
+                        <Border Grid.Column="4" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubHeadTextBlock}"
+                                Text="{x:Static resx:ResUI.LvUserAgent}" />
+                        </Border>
+                        <Border Grid.Column="5" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource SubHeadTextBlock}"
+                                Text="{x:Static resx:ResUI.LvSubActionsCol}" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <ListBox
+                    x:Name="lstSubscription"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    HorizontalContentAlignment="Stretch"
+                    ItemContainerStyle="{StaticResource SubRowListBoxItem}"
+                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                    VirtualizingPanel.ScrollUnit="Pixel"
+                    Style="{x:Null}">
+                    <ListBox.ContextMenu>
+                        <ContextMenu Style="{StaticResource DefContextMenu}">
+                            <MenuItem
+                                x:Name="menuSubAdd2"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.menuSubAdd}" />
+                            <MenuItem
+                                x:Name="menuSubDelete2"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.menuSubDelete}" />
+                            <MenuItem
+                                x:Name="menuSubEdit2"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.menuSubEdit}" />
+                            <MenuItem
+                                x:Name="menuSubShare2"
+                                Height="{StaticResource MenuItemHeight}"
+                                Header="{x:Static resx:ResUI.menuSubShare}" />
+                        </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type entities:SubItem}">
+                            <Border
+                                Loaded="SubRow_Loaded"
+                                BorderBrush="{StaticResource SubRowBorder}"
+                                BorderThickness="0,0,0,1">
+                                <Grid Height="60" Margin="12,0,10,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="52" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="205" />
+                                        <ColumnDefinition Width="215" />
+                                        <ColumnDefinition Width="120" />
+                                        <ColumnDefinition Width="118" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel
+                                        Grid.Column="0"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal">
+                                        <Border
+                                            MinWidth="24"
+                                            MinHeight="30"
+                                            Padding="4,0"
+                                            PreviewMouseLeftButtonDown="SubGrip_Down"
+                                            PreviewMouseLeftButtonUp="SubGrip_Up"
+                                            PreviewMouseMove="SubGrip_Move"
+                                            Background="Transparent"
+                                            Cursor="SizeAll"
+                                            ToolTip="{x:Static resx:ResUI.menuMoveUp}">
+                                            <materialDesign:PackIcon
+                                                Width="16"
+                                                Height="16"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center"
+                                                Kind="DragVertical"
+                                                Foreground="#5A6270" />
+                                        </Border>
+                                        <TextBlock
+                                            Margin="6,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontFamily="Consolas, Courier New"
+                                            FontSize="11.5"
+                                            Foreground="{StaticResource SubTextDim}"
+                                            Text="{Binding Sort}" />
+                                    </StackPanel>
+
+                                    <Border Grid.Column="1" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock
+                                            FontSize="13"
+                                            FontWeight="SemiBold"
+                                            Foreground="#E8EAED"
+                                            Text="{Binding Remarks}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <DockPanel Margin="0,3,0,0" LastChildFill="True">
+                                            <Button
+                                                DockPanel.Dock="Right"
+                                                Margin="5,0,0,0"
+                                                Click="SubCopyUrl_Click"
+                                                Style="{StaticResource SubIconButton}"
+                                                ToolTip="{x:Static resx:ResUI.LvUrl}">
+                                                <materialDesign:PackIcon
+                                                    Width="12"
+                                                    Height="12"
+                                                    Foreground="{StaticResource SubTextDim}"
+                                                    Kind="ContentCopy" />
+                                            </Button>
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                FontFamily="Consolas, Courier New"
+                                                FontSize="11"
+                                                Foreground="{StaticResource SubTextDim}"
+                                                Text="{Binding Url}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="2" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                                        <ToggleButton
+                                            Click="SubEnabled_Click"
+                                            IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                            Style="{StaticResource SubSwitchBlue}"
+                                            ToolTip="{x:Static resx:ResUI.LvEnabled}" />
+                                        <TextBlock
+                                            x:Name="txtUpdateState"
+                                            Margin="9,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11.5"
+                                            Text="Default (0m)" />
+                                    </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="3" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                                        <ToggleButton
+                                            Click="SubDedup_Click"
+                                            IsChecked="{Binding DeduplicateAfterUpdate, Mode=TwoWay}"
+                                            Style="{StaticResource SubSwitchGreen}"
+                                            ToolTip="{x:Static resx:ResUI.SpSubDeduplicate}" />
+                                        <TextBlock
+                                            x:Name="txtDedupState"
+                                            Margin="9,0,0,0"
+                                            VerticalAlignment="Center"
+                                            FontSize="11.5"
+                                            Text="After update" />
+                                    </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="4" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            FontFamily="Consolas, Courier New"
+                                            FontSize="11"
+                                            Foreground="{StaticResource SubTextDim}"
+                                            Text="{Binding UserAgent}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </Border>
+
+                                    <Border Grid.Column="5" BorderBrush="{StaticResource SubCardBorder}" BorderThickness="1,0,0,0">
+                                    <StackPanel
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal">
+                                        <Button
+                                            Click="SubShareOne_Click"
+                                            Style="{StaticResource SubIconButton}"
+                                            ToolTip="{x:Static resx:ResUI.menuSubShare}">
+                                            <materialDesign:PackIcon Width="20" Height="20" Foreground="{StaticResource SubTextDim}" Kind="Qrcode" />
+                                        </Button>
+                                        <Button
+                                            Click="SubEditOne_Click"
+                                            Style="{StaticResource SubIconButton}"
+                                            ToolTip="{x:Static resx:ResUI.menuSubEdit}">
+                                            <materialDesign:PackIcon Width="20" Height="20" Foreground="{StaticResource SubTextDim}" Kind="Pencil" />
+                                        </Button>
+                                        <Button
+                                            Click="SubDeleteOne_Click"
+                                            Style="{StaticResource SubIconButton}"
+                                            ToolTip="{x:Static resx:ResUI.menuSubDelete}">
+                                            <materialDesign:PackIcon Width="20" Height="20" Foreground="{StaticResource SubTextDim}" Kind="TrashCanOutline" />
+                                        </Button>
+                                    </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
 </base:WindowBase>

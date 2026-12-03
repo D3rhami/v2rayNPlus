@@ -666,6 +666,7 @@
                                     PlacementTarget="{Binding ElementName=btnTypeFilter}"
                                     StaysOpen="False">
                                     <Border
+                                        MinWidth="170"
                                         Margin="0,2,0,0"
                                         Background="#1E2228"
                                         BorderBrush="#2E323A"
