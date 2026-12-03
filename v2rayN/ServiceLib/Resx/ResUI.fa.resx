@@ -561,6 +561,48 @@
   <data name="LvEnabled" xml:space="preserve">
     <value>به روز رسانی فعال شد</value>
   </data>
+  <data name="LvDeduplicate" xml:space="preserve">
+    <value>حذف تکراری</value>
+  </data>
+  <data name="LvAutoUpdateShort" xml:space="preserve">
+    <value>به‌روزرسانی خودکار (دقیقه)</value>
+  </data>
+  <data name="SpSubUpdateAllBtn" xml:space="preserve">
+    <value>به‌روزرسانی همه</value>
+  </data>
+  <data name="SpSubUpdateDefault" xml:space="preserve">
+    <value>پیش‌فرض</value>
+  </data>
+  <data name="SpSubUpdateEvery" xml:space="preserve">
+    <value>هر {0} دقیقه</value>
+  </data>
+  <data name="SpSubUpdateOff" xml:space="preserve">
+    <value>خاموش</value>
+  </data>
+  <data name="SpSubDedupOn" xml:space="preserve">
+    <value>پس از به‌روزرسانی</value>
+  </data>
+  <data name="SpSubDedupOff" xml:space="preserve">
+    <value>خاموش</value>
+  </data>
+  <data name="LvSubUpdateCol" xml:space="preserve">
+    <value>به‌روزرسانی خودکار</value>
+  </data>
+  <data name="LvSubDedupCol" xml:space="preserve">
+    <value>حذف تکراری‌ها</value>
+  </data>
+  <data name="LvSubOrderCol" xml:space="preserve">
+    <value>ترتیب</value>
+  </data>
+  <data name="LvSubEndpointCol" xml:space="preserve">
+    <value>اشتراک و نشانی</value>
+  </data>
+  <data name="LvSubActionsCol" xml:space="preserve">
+    <value>عملیات</value>
+  </data>
+  <data name="SpSubAddBtn" xml:space="preserve">
+    <value>افزودن اشتراک</value>
+  </data>
   <data name="LvSort" xml:space="preserve">
     <value>مرتب سازی</value>
   </data>

@@ -59,19 +59,33 @@
                         Binding="{Binding Url}"
                         Header="{x:Static resx:ResUI.LvUrl}" />
                     <DataGridCheckBoxColumn
-                        Width="100"
+                        Width="130"
                         Binding="{Binding Enabled}"
                         Header="{x:Static resx:ResUI.LvEnabled}" />
                     <DataGridTextColumn
                         Width="150"
                         Binding="{Binding AutoUpdateInterval}"
-                        Header="{x:Static resx:ResUI.LvAutoUpdateInterval}" />
+                        Header="{x:Static resx:ResUI.LvAutoUpdateShort}" />
                     <DataGridTextColumn
-                        Width="150"
+                        Width="140"
                         Binding="{Binding UserAgent}"
                         Header="{x:Static resx:ResUI.LvUserAgent}" />
+                    <DataGridTemplateColumn
+                        Width="110"
+                        Header="{x:Static resx:ResUI.LvDeduplicate}">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Click="ChkDeduplicate_Click"
+                                    IsChecked="{Binding DeduplicateAfterUpdate, Mode=TwoWay}"
+                                    ToolTip="{x:Static resx:ResUI.SpSubDeduplicate}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
-                        Width="80"
+                        Width="70"
                         Binding="{Binding Sort}"
                         Header="{x:Static resx:ResUI.LvSort}" />
                 </DataGrid.Columns>

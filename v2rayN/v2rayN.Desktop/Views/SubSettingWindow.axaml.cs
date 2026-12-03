@@ -78,6 +78,19 @@ public partial class SubSettingWindow : WindowBase<SubSettingViewModel>
         }
     }
 
+    private async void ChkDeduplicate_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox check || check.DataContext is not SubItem sub || sub.Id.IsNullOrEmpty())
+        {
+            return;
+        }
+        await ConfigHandler.AddSubItem(AppManager.Instance.Config, sub);
+        if (ViewModel != null)
+        {
+            ViewModel.IsModified = true;
+        }
+    }
+
     private void menuClose_Click(object? sender, RoutedEventArgs e)
     {
         _manualClose = true;

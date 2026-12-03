@@ -636,6 +636,90 @@ namespace ServiceLib.Resx {
         /// <summary>
         ///   查找类似 Sort 的本地化字符串。
         /// </summary>
+        public static string LvDeduplicate {
+            get {
+                return ResourceManager.GetString("LvDeduplicate", resourceCulture);
+            }
+        }
+
+        public static string LvAutoUpdateShort {
+            get {
+                return ResourceManager.GetString("LvAutoUpdateShort", resourceCulture);
+            }
+        }
+
+        public static string SpSubUpdateAllBtn {
+            get {
+                return ResourceManager.GetString("SpSubUpdateAllBtn", resourceCulture);
+            }
+        }
+
+        public static string SpSubUpdateDefault {
+            get {
+                return ResourceManager.GetString("SpSubUpdateDefault", resourceCulture);
+            }
+        }
+
+        public static string SpSubUpdateEvery {
+            get {
+                return ResourceManager.GetString("SpSubUpdateEvery", resourceCulture);
+            }
+        }
+
+        public static string SpSubUpdateOff {
+            get {
+                return ResourceManager.GetString("SpSubUpdateOff", resourceCulture);
+            }
+        }
+
+        public static string SpSubDedupOn {
+            get {
+                return ResourceManager.GetString("SpSubDedupOn", resourceCulture);
+            }
+        }
+
+        public static string SpSubDedupOff {
+            get {
+                return ResourceManager.GetString("SpSubDedupOff", resourceCulture);
+            }
+        }
+
+        public static string LvSubUpdateCol {
+            get {
+                return ResourceManager.GetString("LvSubUpdateCol", resourceCulture);
+            }
+        }
+
+        public static string LvSubDedupCol {
+            get {
+                return ResourceManager.GetString("LvSubDedupCol", resourceCulture);
+            }
+        }
+
+        public static string LvSubOrderCol {
+            get {
+                return ResourceManager.GetString("LvSubOrderCol", resourceCulture);
+            }
+        }
+
+        public static string LvSubEndpointCol {
+            get {
+                return ResourceManager.GetString("LvSubEndpointCol", resourceCulture);
+            }
+        }
+
+        public static string LvSubActionsCol {
+            get {
+                return ResourceManager.GetString("LvSubActionsCol", resourceCulture);
+            }
+        }
+
+        public static string SpSubAddBtn {
+            get {
+                return ResourceManager.GetString("SpSubAddBtn", resourceCulture);
+            }
+        }
+
         public static string LvSort {
             get {
                 return ResourceManager.GetString("LvSort", resourceCulture);
