@@ -28,7 +28,6 @@ jobs:
     runs-on: |-
       ${{
         case(
-          inputs.target == 'macos' && inputs.isAot, 'macos-latest',
           inputs.target == 'macos', 'macos-15-intel',
           inputs.target == 'linux', 'ubuntu-24.04',
           inputs.target == 'windows', 'windows-latest',
