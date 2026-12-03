@@ -80,7 +80,7 @@
                                     VerticalAlignment="Center"
                                     Click="ChkDeduplicate_Click"
                                     IsChecked="{Binding DeduplicateAfterUpdate, Mode=TwoWay}"
-                                    ToolTip="{x:Static resx:ResUI.SpSubDeduplicate}" />
+                                    ToolTip.Tip="{x:Static resx:ResUI.SpSubDeduplicate}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
