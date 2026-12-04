@@ -104,6 +104,8 @@ public sealed class AppManager
 
         MarkAppStarted();
 
+        DnsProbeService.StartSessionProbe();
+
         //First determine the port value
         _ = StatePort;
         _ = StatePort2;

@@ -79,8 +79,13 @@ public static class ConnectionHandler
 
     public static async Task<int> GetRealPingTime(HttpClient client, CancellationToken cancellationToken = default)
     {
+        var (time, _) = await GetRealPingTimeWithReason(client, cancellationToken).ConfigureAwait(false);
+        return time;
+    }
+
+    public static async Task<(int Time, string Reason)> GetRealPingTimeWithReason(HttpClient client, CancellationToken cancellationToken = default)
+    {
         var url = AppManager.Instance.Config.SpeedTestItem.SpeedPingTestUrl;
-        var responseTime = -1;
         try
         {
             using var timeoutCts = new CancellationTokenSource();
@@ -97,17 +102,20 @@ public static class ConnectionHandler
                 oneTime.Add((int)timer.Elapsed.TotalMilliseconds);
                 await Task.Delay(100, linkedToken);
             }
-            responseTime = oneTime.Where(x => x > 0).OrderBy(x => x).FirstOrDefault();
+            return (oneTime.Where(x => x > 0).OrderBy(x => x).FirstOrDefault(), string.Empty);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             throw;
         }
-        catch
+        catch (OperationCanceledException)
         {
-            // Ignore
+            return (-1, TestFailReason.Timeout);
         }
-        return responseTime;
+        catch (Exception ex)
+        {
+            return (-1, TestFailReason.FromException(ex));
+        }
     }
 
     /// <summary>

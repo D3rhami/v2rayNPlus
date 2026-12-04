@@ -27,6 +27,51 @@ public static class CountryHint
     private static readonly Regex RemarkTokenRegex = new("^[A-Z]{2}$|^[A-Z]{2}[0-9]{1,3}$", RegexOptions.Compiled);
     private static readonly Regex Iso2Regex = new("^[A-Z]{2}$", RegexOptions.Compiled);
 
+    public const string Unknown = "Unknown";
+
+    private static readonly Dictionary<string, string> CommonNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["RU"] = "Russia",
+        ["KR"] = "South Korea",
+        ["IR"] = "Iran",
+        ["VN"] = "Vietnam",
+        ["HK"] = "Hong Kong",
+        ["KP"] = "North Korea",
+        ["SY"] = "Syria",
+        ["LA"] = "Laos"
+    };
+
+    public static string DisplayName(string? code)
+    {
+        var iso = Normalize(code);
+        if (iso.IsNullOrEmpty())
+        {
+            return string.Empty;
+        }
+        if (CommonNames.TryGetValue(iso, out var name))
+        {
+            return name;
+        }
+        try
+        {
+            return new System.Globalization.RegionInfo(iso).EnglishName;
+        }
+        catch
+        {
+            return iso;
+        }
+    }
+
+    public static string Display(string? stored, int delay)
+    {
+        var code = Normalize(stored);
+        if (code.IsNotEmpty())
+        {
+            return code;
+        }
+        return delay != 0 ? Unknown : string.Empty;
+    }
+
     public static string Normalize(string? value)
     {
         if (value.IsNullOrEmpty())

@@ -230,11 +230,12 @@ public class ProfileExManager
         }
     }
 
-    public void SetTestDelay(string indexId, int delay)
+    public void SetTestDelay(string indexId, int delay, string? reason = null)
     {
         var profileEx = GetProfileExItem(indexId);
 
         profileEx.Delay = delay;
+        profileEx.DelayReason = delay < 0 ? reason : null;
         IndexIdEnqueue(indexId);
     }
 

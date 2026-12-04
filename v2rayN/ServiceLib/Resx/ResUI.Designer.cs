@@ -5732,7 +5732,13 @@ namespace ServiceLib.Resx {
                 return ResourceManager.GetString("TbParallelQuery", resourceCulture);
             }
         }
-        
+
+        public static string TbAutoSelectDns {
+            get {
+                return ResourceManager.GetString("TbAutoSelectDns", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 Path 的本地化字符串。
         /// </summary>
@@ -8162,6 +8168,12 @@ namespace ServiceLib.Resx {
         public static string SpBunnyLogFetched {
             get {
                 return ResourceManager.GetString("SpBunnyLogFetched", resourceCulture);
+            }
+        }
+
+        public static string SpDnsAutoSelecting {
+            get {
+                return ResourceManager.GetString("SpDnsAutoSelecting", resourceCulture);
             }
         }
 

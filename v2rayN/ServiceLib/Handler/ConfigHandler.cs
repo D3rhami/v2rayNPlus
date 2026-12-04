@@ -152,6 +152,7 @@ public static class ConfigHandler
         config.SimpleDNSItem.ServeStale ??= false;
         config.SimpleDNSItem.ParallelQuery ??= false;
         config.SimpleDNSItem.EnableHappyEyeballs ??= false;
+        config.SimpleDNSItem.AutoSelect ??= true;
 
         config.SpeedTestItem ??= new();
         if (config.SpeedTestItem.SpeedTestTimeout < 10)
@@ -1213,7 +1214,7 @@ public static class ConfigHandler
                               Speed = t33?.Speed ?? 0,
                               Sort = t33?.Sort ?? 0,
                               IpInfo = t33?.IpInfo ?? string.Empty,
-                              Country = CountryHint.Normalize(t33?.Country),
+                              Country = CountryHint.Display(t33?.Country, t33?.Delay ?? 0),
                               YouTubeStatus = t44?.YouTubeStatus ?? 0,
                               NetflixStatus = t44?.NetflixStatus ?? 0,
                               GeminiStatus = t44?.GeminiStatus ?? 0,
@@ -3363,6 +3364,7 @@ public static class ConfigHandler
             DirectDNS = Global.DomainDirectDNSAddress.FirstOrDefault(),
             RemoteDNS = Global.DomainRemoteDNSAddress.FirstOrDefault(),
             BootstrapDNS = Global.DomainPureIPDNSAddress.FirstOrDefault(),
+            AutoSelect = true,
         };
     }
 

@@ -385,7 +385,7 @@ public partial class ProfilesViewModel : MyReactiveObject
         if (result.Delay.IsNotEmpty())
         {
             item.Delay = result.Delay.ToInt();
-            item.DelayVal = result.Delay ?? string.Empty;
+            item.DelayVal = TestFailReason.FormatDelay(item.Delay, result.DelayReason);
             if (HideUnavailable && item.Delay < 0)
             {
                 _pendingHideIds.Add(result.IndexId);
@@ -403,13 +403,9 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             item.IpInfo = result.IpInfo ?? string.Empty;
         }
-        if (result.Country.IsNotEmpty())
+        if (result.Country.IsNotEmpty() || (result.Delay.IsNotEmpty() && result.Delay.ToInt() != 0))
         {
-            var code = CountryHint.Normalize(result.Country);
-            if (code.IsNotEmpty())
-            {
-                item.Country = code;
-            }
+            item.Country = CountryHint.Display(result.Country, result.Delay.IsNotEmpty() ? result.Delay.ToInt() : 0);
         }
         if (result.Unblock != null)
         {
@@ -676,10 +672,10 @@ public partial class ProfilesViewModel : MyReactiveObject
                         Sort = t33?.Sort ?? 0,
                         Delay = t33?.Delay ?? 0,
                         Speed = t33?.Speed ?? 0,
-                        DelayVal = t33?.Delay != 0 ? $"{t33?.Delay}" : string.Empty,
+                        DelayVal = TestFailReason.FormatDelay(t33?.Delay ?? 0, t33?.DelayReason),
                         SpeedVal = t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
                         IpInfo = t33?.IpInfo ?? string.Empty,
-                        Country = CountryHint.Normalize(t33?.Country),
+                        Country = CountryHint.Display(t33?.Country, t33?.Delay ?? 0),
                         TodayDown = string.Empty,
                         TodayUp = string.Empty,
                         TotalDown = t22 == null ? "" : Utils.HumanFy(t22.TotalDown),

@@ -23,6 +23,7 @@ public partial class DNSSettingViewModel : MyReactiveObject, ICloseable
     [Reactive] public partial bool ParallelQuery { get; set; }
     [Reactive] public partial bool ServeStale { get; set; }
     [Reactive] public partial bool EnableHappyEyeballs { get; set; }
+    [Reactive] public partial bool AutoSelect { get; set; }
 
     [Reactive] public partial bool UseSystemHostsCompatible { get; set; }
     [Reactive] public partial string DomainStrategy4FreedomCompatible { get; set; } = string.Empty;
@@ -102,6 +103,7 @@ public partial class DNSSettingViewModel : MyReactiveObject, ICloseable
         ParallelQuery = item.ParallelQuery ?? false;
         ServeStale = item.ServeStale ?? false;
         EnableHappyEyeballs = item.EnableHappyEyeballs ?? false;
+        AutoSelect = item.AutoSelect ?? true;
         var item1 = await AppManager.Instance.GetDNSItem(ECoreType.Xray);
         RayCustomDNSEnableCompatible = item1.Enabled;
         UseSystemHostsCompatible = item1.UseSystemHosts;
@@ -154,6 +156,7 @@ public partial class DNSSettingViewModel : MyReactiveObject, ICloseable
         _config.SimpleDNSItem.ParallelQuery = ParallelQuery;
         _config.SimpleDNSItem.ServeStale = ServeStale;
         _config.SimpleDNSItem.EnableHappyEyeballs = EnableHappyEyeballs;
+        _config.SimpleDNSItem.AutoSelect = AutoSelect;
         if (NormalDNSCompatible.IsNotEmpty())
         {
             var obj = JsonUtils.ParseJson(NormalDNSCompatible);

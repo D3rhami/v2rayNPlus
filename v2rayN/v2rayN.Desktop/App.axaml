@@ -9,12 +9,50 @@
     xmlns:vms="clr-namespace:ServiceLib.ViewModels;assembly=ServiceLib"
     Name="v2rayNPlus"
     x:DataType="vms:StatusBarViewModel"
-    RequestedThemeVariant="Default">
+    RequestedThemeVariant="Dark">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceInclude Source="Assets/GlobalResources.axaml" />
             </ResourceDictionary.MergedDictionaries>
+            <SolidColorBrush x:Key="SemiColorBackground0" Color="#242424" />
+            <SolidColorBrush x:Key="SemiColorBackground1" Color="#323232" />
+            <SolidColorBrush x:Key="SemiColorBackground2" Color="#404040" />
+            <SolidColorBrush x:Key="SemiColorBackground3" Color="#404040" />
+            <SolidColorBrush x:Key="SemiColorBackground4" Color="#404040" />
+            <SolidColorBrush x:Key="SemiColorText0" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="SemiColorText1" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="SemiColorText2" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="SemiColorText3" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="SemiColorBorder" Color="#262626" />
+            <SolidColorBrush x:Key="SemiColorPrimary" Color="#308CC6" />
+            <SolidColorBrush x:Key="SemiColorPrimaryPointerover" Color="#3D9ED3" />
+            <SolidColorBrush x:Key="SemiColorPrimaryActive" Color="#4FB1E0" />
+            <SolidColorBrush x:Key="SemiColorPrimaryLight" Color="#308CC6" Opacity="0.2" />
+            <SolidColorBrush x:Key="SemiColorPrimaryLightPointerover" Color="#308CC6" Opacity="0.3" />
+            <SolidColorBrush x:Key="SemiColorPrimaryLightActive" Color="#308CC6" Opacity="0.4" />
+            <SolidColorBrush x:Key="SemiColorLink" Color="#308CC6" />
+            <SolidColorBrush x:Key="SemiColorFocusBorder" Color="#308CC6" />
+            <SolidColorBrush x:Key="WindowDefaultBackground" Color="#242424" />
+            <SolidColorBrush x:Key="WindowDefaultForeground" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="DefaultForeground" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="MenuFlyoutBackground" Color="#323232" />
+            <SolidColorBrush x:Key="MenuFlyoutBorderBrush" Color="#262626" />
+            <SolidColorBrush x:Key="MenuItemForeground" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="MenuItemInputGestureTextForeground" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="FlyoutBackground" Color="#323232" />
+            <SolidColorBrush x:Key="FlyoutForeground" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="FlyoutBorderBrush" Color="#262626" />
+            <SolidColorBrush x:Key="ComboBoxPopupBackground" Color="#323232" />
+            <SolidColorBrush x:Key="ToolTipBackground" Color="#404040" />
+            <SolidColorBrush x:Key="ToolTipForeground" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="ButtonDefaultTertiaryForeground" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="DataGridBackground" Color="#242424" />
+            <SolidColorBrush x:Key="DataGridLineBrush" Color="#262626" />
+            <SolidColorBrush x:Key="DataGridColumnHeaderBackground" Color="#3B3B3B" />
+            <SolidColorBrush x:Key="DataGridColumnHeaderForeground" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="DataGridRowSelectedBackground" Color="#308CC6" />
+            <SolidColorBrush x:Key="DataGridRowSelectedPointeroverBackground" Color="#308CC6" />
         </ResourceDictionary>
     </Application.Resources>
     <Application.Styles>
@@ -23,6 +61,9 @@
         <StyleInclude Source="avares://Semi.Avalonia.DataGrid/Index.axaml" />
         <dialogHost:DialogHostStyles />
         <StyleInclude Source="Assets/GlobalStyles.axaml" />
+        <Style Selector="dialogHost|DialogHost">
+            <Setter Property="Background" Value="#323232" />
+        </Style>
     </Application.Styles>
 
     <TrayIcon.Icons>

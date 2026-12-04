@@ -18,10 +18,11 @@ public partial class ProfilesView
     private bool _chipDragActive;
     private bool _chipDragButtonPressed;
     private string _countryFilter = string.Empty;
+    private Dictionary<string, string> _countryNameMap = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _typeFilterChecked = new(StringComparer.OrdinalIgnoreCase);
     private bool _suppressCountryFilterSelection;
-    private static readonly Brush CountryFunnelIdleBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0xCD, 0xD6));
-    private static readonly Brush CountryFunnelActiveBrush = new SolidColorBrush(Color.FromRgb(0x7E, 0xC8, 0xFF));
+    private static readonly Brush CountryFunnelIdleBrush = new SolidColorBrush(Color.FromRgb(0xF0, 0xF0, 0xF0));
+    private static readonly Brush CountryFunnelActiveBrush = new SolidColorBrush(Color.FromRgb(0x30, 0x8C, 0xC6));
 
     public ProfilesView()
     {
@@ -64,6 +65,12 @@ public partial class ProfilesView
         {
             this.OneWayBind(ViewModel, vm => vm.ProfileItems, v => v.lstProfiles.ItemsSource).DisposeWith(disposables);
             ApplyCountryFilter();
+            var hostWindow = Window.GetWindow(this);
+            if (hostWindow != null)
+            {
+                hostWindow.PreviewMouseDown += HostWindow_PreviewMouseDown;
+                this.Unloaded += (_, _) => hostWindow.PreviewMouseDown -= HostWindow_PreviewMouseDown;
+            }
             this.Bind(ViewModel, vm => vm.SelectedProfile, v => v.lstProfiles.SelectedItem).DisposeWith(disposables);
             ViewModel!.RefreshServersRequested.AsObservable().Subscribe((RxVoid _) =>
             {
@@ -215,9 +222,18 @@ public partial class ProfilesView
 
     public void RefreshServersBiz()
     {
+        AutofitColumnWidth();
         if (lstProfiles.SelectedIndex >= 0)
         {
             lstProfiles.ScrollIntoView(lstProfiles.SelectedItem, null);
+        }
+    }
+
+    private void HostWindow_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton == MouseButton.Left && e.OriginalSource is DependencyObject d && !lstProfiles.IsAncestorOf(d))
+        {
+            lstProfiles.UnselectAll();
         }
     }
 
@@ -593,19 +609,22 @@ public partial class ProfilesView
 
     private void RebuildCountryFilterItems()
     {
-        var countries = new List<string> { ResUI.SpCountryFilterAll };
         var source = ViewModel?.ProfileItems;
-        if (source != null)
-        {
-            countries.AddRange(CountryHint.DistinctCountries(source));
-        }
+        var codes = source != null ? CountryHint.DistinctCountries(source) : [];
+        _countryNameMap = codes
+            .Select(c => (Code: c, Name: CountryHint.DisplayName(c)))
+            .Where(t => t.Name.IsNotEmpty())
+            .GroupBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Code, StringComparer.OrdinalIgnoreCase);
+        var items = new List<string> { ResUI.SpCountryFilterAll };
+        items.AddRange(_countryNameMap.Keys.OrderBy(t => t, StringComparer.OrdinalIgnoreCase));
         _suppressCountryFilterSelection = true;
         try
         {
-            lstCountryFilter.ItemsSource = countries;
+            lstCountryFilter.ItemsSource = items;
             lstCountryFilter.SelectedItem = _countryFilter.IsNullOrEmpty()
                 ? ResUI.SpCountryFilterAll
-                : countries.FirstOrDefault(t => t.Equals(_countryFilter, StringComparison.OrdinalIgnoreCase));
+                : _countryNameMap.FirstOrDefault(t => t.Value.Equals(_countryFilter, StringComparison.OrdinalIgnoreCase)).Key ?? ResUI.SpCountryFilterAll;
         }
         finally
         {
@@ -620,7 +639,9 @@ public partial class ProfilesView
             return;
         }
         var selected = lstCountryFilter.SelectedItem as string;
-        _countryFilter = selected.IsNullOrEmpty() || selected == ResUI.SpCountryFilterAll ? string.Empty : selected;
+        _countryFilter = selected.IsNullOrEmpty() || selected == ResUI.SpCountryFilterAll
+            ? string.Empty
+            : _countryNameMap.TryGetValue(selected, out var code) ? code : selected;
         ApplyCountryFilter();
         _suppressCountryFilterSelection = true;
         try
@@ -695,8 +716,7 @@ public partial class ProfilesView
             {
                 Content = type,
                 IsChecked = _typeFilterChecked.Contains(type),
-                Margin = new Thickness(0, 2, 0, 2),
-                Foreground = new SolidColorBrush(Color.FromRgb(0xC8, 0xCD, 0xD6))
+                Margin = new Thickness(0, 2, 0, 2)
             };
             check.Checked += (_, _) => { _typeFilterChecked.Add(type); ApplyCountryFilter(); };
             check.Unchecked += (_, _) => { _typeFilterChecked.Remove(type); ApplyCountryFilter(); };
@@ -724,7 +744,7 @@ public partial class ProfilesView
         {
             return;
         }
-                var profiles = new List<ProfileItem>();
+        var profiles = new List<ProfileItem>();
         foreach (var target in targets)
         {
             var entity = await AppManager.Instance.GetProfileItem(target.IndexId);
@@ -734,8 +754,10 @@ public partial class ProfilesView
             }
         }
         await ConfigHandler.RemoveServers(_config, profiles);
+        _typeFilterChecked.Clear();
+        RebuildTypeFilterItems();
         await ViewModel?.RefreshServers();
-        await ViewModel?.RefreshServers();
+        ApplyCountryFilter();
     }
 
     #endregion TypeFilter

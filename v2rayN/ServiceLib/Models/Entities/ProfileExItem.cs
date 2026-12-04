@@ -11,4 +11,5 @@ public class ProfileExItem
     public string? Message { get; set; }
     public string? IpInfo { get; set; }
     public string? Country { get; set; }
+    public string? DelayReason { get; set; }
 }

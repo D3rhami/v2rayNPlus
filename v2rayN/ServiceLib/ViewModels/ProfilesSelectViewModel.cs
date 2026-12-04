@@ -202,10 +202,10 @@ public partial class ProfilesSelectViewModel : MyReactiveObject, ICloseable
                         Sort = t33?.Sort ?? 0,
                         Delay = t33?.Delay ?? 0,
                         Speed = t33?.Speed ?? 0,
-                        DelayVal = t33?.Delay != 0 ? $"{t33?.Delay}" : string.Empty,
+                        DelayVal = TestFailReason.FormatDelay(t33?.Delay ?? 0, t33?.DelayReason),
                         SpeedVal = t33?.Speed > 0 ? $"{t33?.Speed}" : t33?.Message ?? string.Empty,
                         IpInfo = t33?.IpInfo ?? string.Empty,
-                        Country = CountryHint.Normalize(t33?.Country),
+                        Country = CountryHint.Display(t33?.Country, t33?.Delay ?? 0),
                     }).OrderBy(t => t.Sort).ToList();
 
         // Apply ConfigType filter (include or exclude)

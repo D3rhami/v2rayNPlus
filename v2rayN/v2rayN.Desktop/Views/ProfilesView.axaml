@@ -18,6 +18,38 @@
         <conv:DelayColorConverter x:Key="DelayColorConverter" />
         <conv:UnblockStatusColorConverter x:Key="UnblockStatusColorConverter" />
     </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.delay">
+            <Setter Property="Foreground" Value="{ReflectionBinding Delay, Converter={StaticResource DelayColorConverter}}" />
+        </Style>
+        <Style Selector="TextBlock.youtube">
+            <Setter Property="Foreground" Value="{ReflectionBinding YouTubeStatus, Converter={StaticResource UnblockStatusColorConverter}}" />
+        </Style>
+        <Style Selector="TextBlock.netflix">
+            <Setter Property="Foreground" Value="{ReflectionBinding NetflixStatus, Converter={StaticResource UnblockStatusColorConverter}}" />
+        </Style>
+        <Style Selector="TextBlock.gemini">
+            <Setter Property="Foreground" Value="{ReflectionBinding GeminiStatus, Converter={StaticResource UnblockStatusColorConverter}}" />
+        </Style>
+        <Style Selector="TextBlock.chatgpt">
+            <Setter Property="Foreground" Value="{ReflectionBinding ChatGptStatus, Converter={StaticResource UnblockStatusColorConverter}}" />
+        </Style>
+        <Style Selector="DataGridRow:nth-child(2n) /template/ Border#BackgroundBorder">
+            <Setter Property="Background" Value="#2B2B2B" />
+        </Style>
+        <Style Selector="DataGridRow:pointerover /template/ Border#BackgroundBorder">
+            <Setter Property="Background" Value="#323232" />
+        </Style>
+        <Style Selector="DataGridRow:selected /template/ Border#BackgroundBorder">
+            <Setter Property="Background" Value="#308CC6" />
+        </Style>
+        <Style Selector="DataGridRow:selected:pointerover /template/ Border#BackgroundBorder">
+            <Setter Property="Background" Value="#308CC6" />
+        </Style>
+        <Style Selector="DataGridRow:selected TextBlock">
+            <Setter Property="Foreground" Value="#F0F0F0" />
+        </Style>
+    </UserControl.Styles>
     <Grid>
         <DockPanel>
             <WrapPanel Margin="2" DockPanel.Dock="Top">
@@ -120,8 +152,8 @@
                 CanUserResizeColumns="True"
                 Classes.InsetContent="True"
                 GridLinesVisibility="All"
-                HorizontalGridLinesBrush="#3A3A3A"
-                VerticalGridLinesBrush="#3A3A3A"
+                HorizontalGridLinesBrush="#262626"
+                VerticalGridLinesBrush="#262626"
                 HeadersVisibility="All"
                 IsReadOnly="False"
                 ItemsSource="{Binding ProfileItems}"
@@ -279,7 +311,7 @@
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding Delay, Converter={StaticResource DelayColorConverter}}"
+                                    Classes="delay"
                                     Text="{Binding Path=DelayVal, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -325,7 +357,7 @@
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding YouTubeStatus, Converter={StaticResource UnblockStatusColorConverter}}"
+                                    Classes="youtube"
                                     Text="{Binding Path=YouTubeText, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -341,7 +373,7 @@
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding NetflixStatus, Converter={StaticResource UnblockStatusColorConverter}}"
+                                    Classes="netflix"
                                     Text="{Binding Path=NetflixText, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -357,7 +389,7 @@
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding GeminiStatus, Converter={StaticResource UnblockStatusColorConverter}}"
+                                    Classes="gemini"
                                     Text="{Binding Path=GeminiText, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -373,7 +405,7 @@
                                     Margin="{StaticResource MarginLr8}"
                                     HorizontalAlignment="Right"
                                     VerticalAlignment="Center"
-                                    Foreground="{Binding ChatGptStatus, Converter={StaticResource UnblockStatusColorConverter}}"
+                                    Classes="chatgpt"
                                     Text="{Binding Path=ChatGptText, Mode=OneWay}" />
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

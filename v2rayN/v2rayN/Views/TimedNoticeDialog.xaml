@@ -28,7 +28,7 @@
             Margin="{StaticResource Margin8}"
             HorizontalAlignment="Right"
             FontSize="10"
-            Foreground="#94a3b8"
+            Foreground="{DynamicResource TextMuted}"
             Style="{StaticResource ToolbarTextBlock}" />
     </StackPanel>
 </Window>

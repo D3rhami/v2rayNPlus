@@ -12,5 +12,7 @@ public class SpeedTestResult
 
     public string? Country { get; set; }
 
+    public string? DelayReason { get; set; }
+
     public ServiceLib.Services.Unblock.UnblockNodeResult? Unblock { get; set; }
 }

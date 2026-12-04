@@ -356,8 +356,17 @@ public partial class CoreConfigV2rayService
 
         if (!useDirectDns)
         {
-            dnsItem.servers.AddRange(JsonUtils.SerializeToArray(remoteDNSAddress));
-            if (remoteDNSAddress.Any(dns => Utils.ParseUrl(dns).scheme.StartsWith("https", StringComparison.OrdinalIgnoreCase)
+            var finalRemoteDNSAddress = remoteDNSAddress;
+            if (simpleDNSItem.AutoSelect == true)
+            {
+                var autoDnsAddress = DnsProbeService.GetBestAddressSync(DnsProbeService.ApplyBudget);
+                if (autoDnsAddress.IsNotEmpty())
+                {
+                    finalRemoteDNSAddress = [autoDnsAddress];
+                }
+            }
+            dnsItem.servers.AddRange(JsonUtils.SerializeToArray(finalRemoteDNSAddress));
+            if (finalRemoteDNSAddress.Any(dns => Utils.ParseUrl(dns).scheme.StartsWith("https", StringComparison.OrdinalIgnoreCase)
                 || Utils.ParseUrl(dns).scheme.StartsWith("h2c", StringComparison.OrdinalIgnoreCase)))
             {
                 foreach (var dns in directDNSAddress)

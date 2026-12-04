@@ -98,8 +98,30 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         };
     }
 
+    private async Task WaitDnsAutoSelectAsync()
+    {
+        if (DnsProbeService.IsReady)
+        {
+            return;
+        }
+        var waitTask = DnsProbeService.WaitReadyAsync();
+        var completed = await Task.WhenAny(waitTask, Task.Delay(200)).ConfigureAwait(false);
+        if (completed != waitTask)
+        {
+            _ = UpdateFunc("", ResUI.SpDnsAutoSelecting);
+            await waitTask.ConfigureAwait(false);
+        }
+    }
+
     private async Task RunAsync(ESpeedActionType actionType, List<ProfileItem> selecteds, CancellationToken ct = default)
     {
+        try
+        {
+            await WaitDnsAutoSelectAsync().ConfigureAwait(false);
+        }
+        catch
+        {
+        }
         var lstSelected = await GetClearItem(actionType, selecteds);
         var completedIds = new ConcurrentDictionary<string, byte>();
         // PattN: what needs an Aether core leaves the batch, and is tested one at a time after the rest (design 2.12.1)
@@ -252,10 +274,11 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             {
                 try
                 {
-                    var responseTime = await GetTcpingTime(item.Address, item.Port, innerCt);
+                    var tcp = await GetTcpingTime(item.Address, item.Port, innerCt);
+                    var responseTime = tcp.Time;
 
-                    ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime);
-                    await UpdateFunc(item.IndexId, responseTime.ToString());
+                    ProfileExManager.Instance.SetTestDelay(item.IndexId, responseTime, tcp.Reason);
+                    await UpdateFunc(item.IndexId, responseTime.ToString(), delayReason: tcp.Reason);
                     completedIds.TryAdd(item.IndexId, 0);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -585,7 +608,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 });
             }
             ProfileExManager.Instance.SetTestUnblock(it.IndexId, nodeResult);
-            await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = "-1", Unblock = nodeResult });
+            await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = "-1", DelayReason = TestFailReason.CoreStopped, Unblock = nodeResult });
         }
     }
 
@@ -629,6 +652,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             var attempts = new List<int>();
             var failStreak = 0;
             var alive = false;
+            var failReason = string.Empty;
             for (var i = 0; i < 3; i++)
             {
                 using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -639,11 +663,17 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 int time;
                 try
                 {
-                    time = await ConnectionHandler.GetRealPingTime(client, attemptCts.Token);
+                    var attempt = await ConnectionHandler.GetRealPingTimeWithReason(client, attemptCts.Token);
+                    time = attempt.Time;
+                    if (time < 0 && attempt.Reason.IsNotEmpty())
+                    {
+                        failReason = attempt.Reason;
+                    }
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
                     time = -1;
+                    failReason = TestFailReason.Timeout;
                 }
                 if (time > 0)
                 {
@@ -670,6 +700,7 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
                 : attempts.Count % 2 == 1
                     ? attempts[attempts.Count / 2]
                     : (attempts[attempts.Count / 2 - 1] + attempts[attempts.Count / 2]) / 2;
+            var delayReason = latencyMedian < 0 ? (failReason.IsNotEmpty() ? failReason : TestFailReason.ServerDead) : string.Empty;
 
             var (exitIp, exitCountry) = await traceTask;
             var traceOk = exitIp != null;
@@ -710,12 +741,18 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             nodeResult.PredictedLockGemini = Unblock.CountryLockLists.IsGeminiLocked(exitCountry);
             nodeResult.PredictedLockChatGpt = Unblock.CountryLockLists.IsChatGptLocked(exitCountry);
 
+            ProfileExManager.Instance.SetTestDelay(it.IndexId, latencyMedian, delayReason);
             ProfileExManager.Instance.SetTestUnblock(it.IndexId, nodeResult);
+            var country = string.Empty;
             if (ExitCountryProbe.IsWithinGate(latencyMedian))
             {
-                ProfileExManager.Instance.SetTestCountry(it.IndexId, exitCountry ?? string.Empty);
+                country = await ExitCountryProbe.ResolveWithBudgetAsync(client, ct);
+                if (country.IsNotEmpty())
+                {
+                    ProfileExManager.Instance.SetTestCountry(it.IndexId, country);
+                }
             }
-            await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = latencyMedian.ToString(), Unblock = nodeResult });
+            await _updateFunc?.Invoke(new SpeedTestResult { IndexId = it.IndexId, Delay = latencyMedian.ToString(), Unblock = nodeResult, Country = country, DelayReason = delayReason });
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -879,15 +916,18 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         ConcurrentDictionary<string, byte> completedIds, CancellationToken ct = default)
     {
         var responseTime = -1;
+        var pingReason = string.Empty;
         try
         {
             using var handler = HttpClientHelper.CreateProxySocketsHttpHandler(it.Port, new());
             handler.ConnectTimeout = Global.LocalFetch;
             using var client = new HttpClient(handler, false);
-            responseTime = await ConnectionHandler.GetRealPingTime(client, ct);
+            var pingAttempt = await ConnectionHandler.GetRealPingTimeWithReason(client, ct);
+            responseTime = pingAttempt.Time;
+            pingReason = pingAttempt.Reason;
 
-            ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime);
-            await UpdateFunc(it.IndexId, responseTime.ToString());
+            ProfileExManager.Instance.SetTestDelay(it.IndexId, responseTime, pingReason);
+            await UpdateFunc(it.IndexId, responseTime.ToString(), delayReason: pingReason);
 
             if (ExitCountryProbe.IsWithinGate(responseTime))
             {
@@ -981,19 +1021,28 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return responseTime;
     }
 
-    private async Task<int> GetTcpingTime(string? url, int port, CancellationToken ct = default)
+    private async Task<(int Time, string Reason)> GetTcpingTime(string? url, int port, CancellationToken ct = default)
     {
-        var responseTime = -1;
-
         if (url.IsNullOrEmpty() || port <= 0)
         {
-            return responseTime;
+            return (-1, TestFailReason.TcpDead);
         }
 
         if (!IPAddress.TryParse(url, out var ipAddress))
         {
-            var ipHostInfo = await Dns.GetHostEntryAsync(url, ct);
-            ipAddress = ipHostInfo.AddressList.First();
+            try
+            {
+                var ipHostInfo = await Dns.GetHostEntryAsync(url, ct);
+                ipAddress = ipHostInfo.AddressList.First();
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                return (-1, TestFailReason.FromException(ex));
+            }
         }
 
         IPEndPoint endPoint = new(ipAddress, port);
@@ -1005,17 +1054,20 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
             using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
             using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
             await clientSocket.ConnectAsync(endPoint, linkedCts.Token).ConfigureAwait(false);
-            responseTime = (int)timer.ElapsedMilliseconds;
+            return ((int)timer.ElapsedMilliseconds, string.Empty);
         }
-        catch
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // Ignore
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return (-1, TestFailReason.FromException(ex));
         }
         finally
         {
             timer.Stop();
         }
-        return responseTime;
     }
 
     private List<List<ServerTestItem>> GetTestBatchItem(List<ServerTestItem> lstSelected, int pageSize)
@@ -1042,9 +1094,9 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         return lstTest;
     }
 
-    private async Task UpdateFunc(string indexId, string delay, string speed = "")
+    private async Task UpdateFunc(string indexId, string delay, string speed = "", string? delayReason = null)
     {
-        await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed });
+        await _updateFunc?.Invoke(new() { IndexId = indexId, Delay = delay, Speed = speed, DelayReason = delayReason });
         if (indexId.IsNotEmpty() && speed.IsNotEmpty())
         {
             ProfileExManager.Instance.SetTestMessage(indexId, speed);
@@ -1086,6 +1138,13 @@ public class SpeedtestService(Config config, Func<SpeedTestResult, Task> updateF
         if (items.Count == 0)
         {
             return;
+        }
+        try
+        {
+            await WaitDnsAutoSelectAsync().ConfigureAwait(false);
+        }
+        catch
+        {
         }
         foreach (var it in items)
         {

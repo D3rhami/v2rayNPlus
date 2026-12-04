@@ -22,7 +22,7 @@
 
             <ComboBox
                 x:Name="cmbMsgFilter"
-                Width="200"
+                Width="240"
                 Margin="{StaticResource MarginLeftRight8}"
                 materialDesign:HintAssist.Hint="{x:Static resx:ResUI.MsgFilterTitle}"
                 materialDesign:TextFieldAssist.HasClearButton="True"
@@ -36,9 +36,10 @@
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
                 AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewCopyAll}"
+                Background="Transparent"
                 Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                 ToolTip="{x:Static resx:ResUI.menuMsgViewCopyAll}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="ContentCopy" />
+                <materialDesign:PackIcon VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" Kind="ContentCopy" />
             </Button>
             <Button
                 x:Name="btnClear"
@@ -46,19 +47,20 @@
                 Height="24"
                 Margin="{StaticResource MarginLeftRight8}"
                 AutomationProperties.Name="{x:Static resx:ResUI.menuMsgViewClear}"
+                Background="Transparent"
                 Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                 ToolTip="{x:Static resx:ResUI.menuMsgViewClear}">
-                <materialDesign:PackIcon VerticalAlignment="Center" Kind="Delete" />
+                <materialDesign:PackIcon VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" Kind="Delete" />
             </Button>
             <TextBlock
                 Margin="{StaticResource MarginLeftRight8}"
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbAutoRefresh}" />
-            <ToggleButton
+            <CheckBox
                 x:Name="togAutoRefresh"
                 Margin="{StaticResource MarginLeftRight8}"
-                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Static resx:ResUI.TbAutoRefresh}"
                 IsChecked="True" />
             <TextBlock
@@ -66,10 +68,10 @@
                 VerticalAlignment="Center"
                 Style="{StaticResource ToolbarTextBlock}"
                 Text="{x:Static resx:ResUI.TbAutoScrollToEnd}" />
-            <ToggleButton
+            <CheckBox
                 x:Name="togScrollToEnd"
                 Margin="{StaticResource MarginLeftRight8}"
-                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
                 AutomationProperties.Name="{x:Static resx:ResUI.TbAutoScrollToEnd}"
                 IsChecked="True" />
         </WrapPanel>
@@ -77,7 +79,9 @@
             Name="txtMsg"
             VerticalAlignment="Stretch"
             AcceptsReturn="True"
+            Background="{DynamicResource BgBase}"
             BorderThickness="0"
+            Foreground="#C8C8C8"
             FontSize="{DynamicResource StdFontSize-1}"
             HorizontalScrollBarVisibility="Auto"
             IsReadOnly="True"

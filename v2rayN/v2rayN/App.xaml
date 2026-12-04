@@ -9,19 +9,21 @@
         <ResourceDictionary xmlns:system="clr-namespace:System;assembly=mscorlib">
             <ResourceDictionary.MergedDictionaries>
                 <materialDesign:BundledTheme
-                    BaseTheme="Light"
+                    BaseTheme="Dark"
                     PrimaryColor="Blue"
                     SecondaryColor="Lime" />
                 <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <SolidColorBrush x:Key="BgBase" Color="#16181D" />
-            <SolidColorBrush x:Key="BgSurface" Color="#1A1D23" />
-            <SolidColorBrush x:Key="BgRaised" Color="#23262B" />
-            <SolidColorBrush x:Key="BorderSubtle" Color="#3A3F45" />
-            <SolidColorBrush x:Key="TextPrimary" Color="#E4E4E4" />
-            <SolidColorBrush x:Key="TextMuted" Color="#B8BFC8" />
-            <SolidColorBrush x:Key="AccentRow" Color="#1F3A5F" />
-            <SolidColorBrush x:Key="LineSubtle" Color="#3A3A3A" />
+            <SolidColorBrush x:Key="BgBase" Color="#242424" />
+            <SolidColorBrush x:Key="BgSurface" Color="#323232" />
+            <SolidColorBrush x:Key="BgRaised" Color="#404040" />
+            <SolidColorBrush x:Key="BgHeader" Color="#3B3B3B" />
+            <SolidColorBrush x:Key="RowAlternate" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="BorderSubtle" Color="#262626" />
+            <SolidColorBrush x:Key="TextPrimary" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="TextMuted" Color="#7A7A7A" />
+            <SolidColorBrush x:Key="AccentRow" Color="#308CC6" />
+            <SolidColorBrush x:Key="LineSubtle" Color="#262626" />
             <Style TargetType="ToolTip">
                 <Setter Property="Background" Value="{DynamicResource BgSurface}" />
                 <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
@@ -125,9 +127,52 @@
             <Style x:Key="GridViewColumnHeaderStyle" TargetType="{x:Type GridViewColumnHeader}">
                 <Setter Property="Height" Value="30" />
             </Style>
+            <Style x:Key="FusionCheckBox" TargetType="{x:Type CheckBox}">
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0,1" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <StackPanel Background="Transparent" Orientation="Horizontal">
+                                <Border
+                                    x:Name="box"
+                                    Width="14"
+                                    Height="14"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource BgBase}"
+                                    BorderBrush="#272727"
+                                    BorderThickness="1"
+                                    CornerRadius="2"
+                                    SnapsToDevicePixels="True">
+                                    <Path
+                                        x:Name="tick"
+                                        Data="M2,7.5 L5.5,10.5 L12,3"
+                                        Stroke="#C8C8C8"
+                                        StrokeThickness="1.6"
+                                        Visibility="Collapsed" />
+                                </Border>
+                                <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="tick" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="box" Property="BorderBrush" Value="#4A4A4A" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="box" Property="Opacity" Value="0.4" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style BasedOn="{StaticResource FusionCheckBox}" TargetType="{x:Type CheckBox}" />
             <Style
                 x:Key="ListItemCheckBox"
-                BasedOn="{StaticResource MaterialDesignUserForegroundCheckBox}"
+                BasedOn="{StaticResource FusionCheckBox}"
                 TargetType="{x:Type CheckBox}">
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>

@@ -43,7 +43,16 @@ public partial class CoreConfigSingboxService
             directDns.domain_resolver = Global.SingboxLocalDNSTag;
         }
 
-        var remoteDnsList = ParseDnsAddresses(simpleDnsItem.RemoteDNS ?? Global.DomainRemoteDNSAddress.First());
+        var remoteDnsAddress = simpleDnsItem.RemoteDNS ?? Global.DomainRemoteDNSAddress.First();
+        if (simpleDnsItem.AutoSelect == true)
+        {
+            var autoDnsAddress = DnsProbeService.GetBestAddressSync(DnsProbeService.ApplyBudget);
+            if (autoDnsAddress.IsNotEmpty())
+            {
+                remoteDnsAddress = autoDnsAddress;
+            }
+        }
+        var remoteDnsList = ParseDnsAddresses(remoteDnsAddress);
         for (var i = 0; i < remoteDnsList.Count; i++)
         {
             var remoteDns = remoteDnsList[i];

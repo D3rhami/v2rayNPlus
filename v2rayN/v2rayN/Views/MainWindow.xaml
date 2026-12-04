@@ -19,6 +19,7 @@
     ResizeMode="CanResizeWithGrip"
     ShowInTaskbar="True"
     Style="{StaticResource WindowGlobal}"
+    Background="{DynamicResource BgBase}"
     WindowStartupLocation="CenterScreen"
     mc:Ignorable="d">
     <Window.Resources>
@@ -39,11 +40,12 @@
         <Grid>
             <DockPanel>
                 <Grid DockPanel.Dock="Top">
-                    <ToolBarTray>
+                    <ToolBarTray Background="{DynamicResource BgSurface}">
                     <ToolBar
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         ClipToBounds="True"
+                        Background="{DynamicResource BgSurface}"
                         KeyboardNavigation.TabNavigation="Continue"
                         Style="{StaticResource MaterialDesignToolBar}">
                         <materialDesign:PopupBox
@@ -54,7 +56,7 @@
                             <ContentControl x:Name="pbTheme" />
                         </materialDesign:PopupBox>
                         <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
-                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
+                            <MenuItem Padding="4,0" Foreground="{DynamicResource TextPrimary}" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -160,7 +162,7 @@
                         </Menu>
                         <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
                         <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
-                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
+                            <MenuItem Padding="4,0" Foreground="{DynamicResource TextPrimary}" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -196,7 +198,7 @@
                         </Menu>
                         <Separator Margin="2,8" ToolBar.OverflowMode="Never" />
                         <Menu Margin="0,1" materialDesign:MenuAssist.TopLevelMenuItemHeight="32" Style="{StaticResource ToolbarMenu}" ToolBar.OverflowMode="Never">
-                            <MenuItem Padding="4,0" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
+                            <MenuItem Padding="4,0" Foreground="{DynamicResource TextPrimary}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
@@ -279,6 +281,7 @@
                             <MenuItem
                                 x:Name="menuHelp"
                                 Padding="4,0"
+                                Foreground="{DynamicResource TextPrimary}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -298,6 +301,7 @@
                             <MenuItem
                                 x:Name="menuReload"
                                 Padding="4,0"
+                                Foreground="{DynamicResource TextPrimary}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuReload}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -315,6 +319,7 @@
                             <MenuItem
                                 x:Name="menuUnblockTest"
                                 Padding="4,0"
+                                Foreground="{DynamicResource TextPrimary}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuBunnyTest}"
                                 ToolTipService.InitialShowDelay="0"
                                 ToolTipService.ShowDuration="20000">
@@ -337,6 +342,7 @@
                             <MenuItem
                                 x:Name="menuClose"
                                 Padding="4,0"
+                                Foreground="{DynamicResource TextPrimary}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuClose}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -370,9 +376,10 @@
                             Height="30"
                             VerticalAlignment="Center"
                             AutomationProperties.Name="{x:Static resx:ResUI.MsgServerTitle}"
+                            Background="Transparent"
                             Style="{StaticResource MaterialDesignFloatingActionMiniLightButton}"
                             ToolTip="{x:Static resx:ResUI.MsgServerTitle}">
-                            <materialDesign:PackIcon VerticalAlignment="Center" Kind="Magnify" />
+                            <materialDesign:PackIcon VerticalAlignment="Center" Foreground="{DynamicResource TextPrimary}" Kind="Magnify" />
                         </Button>
                         <StackPanel
                             x:Name="searchBoxPanel"

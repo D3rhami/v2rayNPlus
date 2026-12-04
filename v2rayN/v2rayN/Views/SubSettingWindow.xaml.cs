@@ -6,10 +6,6 @@ namespace v2rayN.Views;
 
 public partial class SubSettingWindow
 {
-    private static readonly SolidColorBrush UpdateOnBrush = new(Color.FromRgb(0xC8, 0xCD, 0xD6));
-    private static readonly SolidColorBrush DedupOnBrush = new(Color.FromRgb(0x34, 0xD3, 0x99));
-    private static readonly SolidColorBrush StateOffBrush = new(Color.FromRgb(0x8B, 0x93, 0xA1));
-
     public SubSettingWindow()
     {
         InitializeComponent();
@@ -122,13 +118,11 @@ public partial class SubSettingWindow
                     ? string.Format(ResUI.SpSubUpdateEvery, sub.AutoUpdateInterval)
                     : ResUI.SpSubUpdateDefault
                 : ResUI.SpSubUpdateOff;
-            update.Foreground = sub.Enabled ? UpdateOnBrush : StateOffBrush;
         }
         var dedup = row.FindName("txtDedupState") as System.Windows.Controls.TextBlock;
         if (dedup != null)
         {
             dedup.Text = sub.DeduplicateAfterUpdate ? ResUI.SpSubDedupOn : ResUI.SpSubDedupOff;
-            dedup.Foreground = sub.DeduplicateAfterUpdate ? DedupOnBrush : StateOffBrush;
             dedup.FontWeight = sub.DeduplicateAfterUpdate ? FontWeights.Medium : FontWeights.Normal;
         }
     }

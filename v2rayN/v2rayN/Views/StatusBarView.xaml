@@ -18,7 +18,8 @@
         <materialDesign:ColorZone
             Height="auto"
             Margin="{StaticResource Margin4}"
-            Background="{DynamicResource MaterialDesignCardBackground}"
+            Background="{DynamicResource BgSurface}"
+            Foreground="{DynamicResource TextPrimary}"
             Mode="Standard">
             <DockPanel>
                 <StackPanel
@@ -120,6 +121,7 @@
                                     x:Name="menuSystemProxyClear2"
                                     Margin="{StaticResource MarginRight8}"
                                     VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentRow}"
                                     Kind="Check" />
                                 <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyClear}" />
                             </StackPanel>
@@ -135,6 +137,7 @@
                                     x:Name="menuSystemProxySet2"
                                     Margin="{StaticResource MarginRight8}"
                                     VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentRow}"
                                     Kind="Check" />
                                 <TextBlock Text="{x:Static resx:ResUI.menuSystemProxySet}" />
                             </StackPanel>
@@ -150,6 +153,7 @@
                                     x:Name="menuSystemProxyNothing2"
                                     Margin="{StaticResource MarginRight8}"
                                     VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentRow}"
                                     Kind="Check" />
                                 <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyNothing}" />
                             </StackPanel>
@@ -165,6 +169,7 @@
                                     x:Name="menuSystemProxyPac2"
                                     Margin="{StaticResource MarginRight8}"
                                     VerticalAlignment="Center"
+                                    Foreground="{DynamicResource AccentRow}"
                                     Kind="Check" />
                                 <TextBlock Text="{x:Static resx:ResUI.menuSystemProxyPac}" />
                             </StackPanel>

@@ -29,12 +29,16 @@
         <Border
             Height="280"
             Margin="{StaticResource Margin4}"
-            BorderBrush="{DynamicResource MaterialDesignDivider}"
+            Background="{DynamicResource BgBase}"
+            BorderBrush="{DynamicResource BorderSubtle}"
             BorderThickness="1"
             CornerRadius="4">
             <Grid>
                 <ListBox
                     x:Name="lstLog"
+                    Background="{DynamicResource BgBase}"
+                    BorderThickness="0"
+                    Foreground="{DynamicResource TextMuted}"
                     materialDesign:ScrollViewerAssist.IsAutoHideEnabled="True"
                     FontFamily="Consolas, Courier New"
                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -48,10 +52,10 @@
                                                 <Setter Property="Opacity" Value="0.7" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsWarning}" Value="True">
-                                                <Setter Property="Foreground" Value="DarkOrange" />
+                                                <Setter Property="Foreground" Value="#D19A66" />
                                             </DataTrigger>
                                             <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                <Setter Property="Foreground" Value="IndianRed" />
+                                                <Setter Property="Foreground" Value="#E06C60" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
