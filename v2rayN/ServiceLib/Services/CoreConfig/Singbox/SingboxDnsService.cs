@@ -44,12 +44,14 @@ public partial class CoreConfigSingboxService
         }
 
         var remoteDnsAddress = simpleDnsItem.RemoteDNS ?? Global.DomainRemoteDNSAddress.First();
+        var winnerRoutedDirect = false;
         if (simpleDnsItem.AutoSelect == true)
         {
             var autoDnsAddress = DnsProbeService.GetBestAddressSync(DnsProbeService.ApplyBudget);
             if (autoDnsAddress.IsNotEmpty())
             {
                 remoteDnsAddress = autoDnsAddress;
+                winnerRoutedDirect = true;
             }
         }
         var remoteDnsList = ParseDnsAddresses(remoteDnsAddress);
@@ -58,7 +60,10 @@ public partial class CoreConfigSingboxService
             var remoteDns = remoteDnsList[i];
             var tag = string.Format(Global.SingboxRemoteDNSTagTemplate, i + 1);
             remoteDns.tag = tag;
-            remoteDns.detour = Global.ProxyTag;
+            if (!winnerRoutedDirect)
+            {
+                remoteDns.detour = Global.ProxyTag;
+            }
             remoteDns.domain_resolver = Global.SingboxLocalDNSTag;
         }
 

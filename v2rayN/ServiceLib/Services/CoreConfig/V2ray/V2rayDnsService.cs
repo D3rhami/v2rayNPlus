@@ -194,6 +194,14 @@ public partial class CoreConfigV2rayService
 
         var directDNSAddress = ParseDnsAddresses(simpleDNSItem?.DirectDNS, Global.DomainDirectDNSAddress.First());
         var remoteDNSAddress = ParseDnsAddresses(simpleDNSItem?.RemoteDNS, Global.DomainRemoteDNSAddress.First());
+        if (simpleDNSItem?.AutoSelect == true)
+        {
+            var probedWinner = DnsProbeService.GetBestAddressSync(DnsProbeService.ApplyBudget);
+            if (probedWinner.IsNotEmpty())
+            {
+                remoteDNSAddress = [probedWinner];
+            }
+        }
 
         var directDomainList = new HashSet<string>();
         var directGeositeList = new HashSet<string>();
@@ -357,15 +365,30 @@ public partial class CoreConfigV2rayService
         if (!useDirectDns)
         {
             var finalRemoteDNSAddress = remoteDNSAddress;
+            var winnerRoutedDirect = false;
             if (simpleDNSItem.AutoSelect == true)
             {
                 var autoDnsAddress = DnsProbeService.GetBestAddressSync(DnsProbeService.ApplyBudget);
                 if (autoDnsAddress.IsNotEmpty())
                 {
                     finalRemoteDNSAddress = [autoDnsAddress];
+                    winnerRoutedDirect = true;
                 }
             }
-            dnsItem.servers.AddRange(JsonUtils.SerializeToArray(finalRemoteDNSAddress));
+            if (winnerRoutedDirect)
+            {
+                foreach (var dns in finalRemoteDNSAddress)
+                {
+                    var winnerServer = CreateDnsServer(dns, []);
+                    winnerServer.tag = $"{Global.DirectDnsTag}-{directDnsTagIndex++}";
+                    winnerServer.skipFallback = false;
+                    dnsItem.servers.Add(JsonUtils.SerializeToNode(winnerServer));
+                }
+            }
+            else
+            {
+                dnsItem.servers.AddRange(JsonUtils.SerializeToArray(finalRemoteDNSAddress));
+            }
             if (finalRemoteDNSAddress.Any(dns => Utils.ParseUrl(dns).scheme.StartsWith("https", StringComparison.OrdinalIgnoreCase)
                 || Utils.ParseUrl(dns).scheme.StartsWith("h2c", StringComparison.OrdinalIgnoreCase)))
             {
